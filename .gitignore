@@ -1,0 +1,12 @@
+# Zugangsdaten nie einchecken
+go2rtc.yaml
+secrets.yaml
+*.env
+.env
+
+# System/Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.swp

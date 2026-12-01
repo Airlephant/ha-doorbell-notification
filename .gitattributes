@@ -1,0 +1,2 @@
+# Zeilenenden immer LF (Dateien laufen in Home Assistant unter Linux)
+* text=auto eol=lf

@@ -1,0 +1,24 @@
+# Dashboard "dashboard-klingel" -> Bearbeiten -> drei Punkte -> Raw-Konfigurationseditor
+# und diesen Inhalt komplett einfuegen.
+# Vorher die Ressource /local/klingel-panel-card.js?v=8 (JavaScript-Modul) anlegen.
+title: Klingel
+views:
+  - title: Live
+    path: live
+    type: panel
+    cards:
+      - type: custom:klingel-panel-card
+        stream: camera.reolink_intercom_2wege
+        title: Haustür
+        back_path: /HAUSPANEL-PFAD-HIER-EINTRAGEN
+        snapshot_folder: doorbell        # wie im Blueprint-Feld "Snapshot-Ordner"
+        snapshot_count: 6
+        light_entity: light.licht_haustur
+        # door_entity: lock.haustuer     # sobald es einen Tueroeffner gibt
+        # doorbell_entity: binary_sensor.KLINGEL   # zeigt "Es klingelt"
+        talk_player: media_player.reolink_talk_intercom_reolink
+        tts_entity: tts.home_assistant_cloud
+        message_label: Sprachnachricht   # Label der Text-Helfer
+        mic_default: false
+        sound_default: true
+        height: 100vh
