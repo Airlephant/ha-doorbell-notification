@@ -25,6 +25,7 @@ Das Paket besteht aus drei Teilen:
 - Mikrofon und Ton schaltbar (Mikrofon standardmäßig aus, Umschalten ohne Neuverbindung)
 - Sprachnachrichten als Kacheln, gepflegt als Text-Helfer in der UI (per Label gesammelt)
 - Licht an der Haustür schalten, optional Türöffner (Doppeltipp zur Sicherheit)
+- Lautstärkeregler für den Klingel-Lautsprecher
 - Uhrzeit des letzten Klingelns und Verlauf der letzten Snapshots
 - Vollbild über HA-Header und Seitenleiste, Layout für Quer- und Hochformat
 - Optik im Stil moderner Glas-Dashboards (dunkler Verlauf, halbtransparente Kacheln)
@@ -140,6 +141,7 @@ Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück g
 | `talk_player` | | – | `media_player` von Reolink Talk |
 | `tts_entity` | | `tts.home_assistant_cloud` | TTS-Entität |
 | `tts_language` | | – | Sprache für TTS, falls nötig |
+| `volume_entity` | | `talk_player` | Lautstärkeregler: `media_player.*`, `number.*` oder `input_number.*` |
 | `message_label` | | – | Label der Text-Helfer für Sprachnachrichten |
 | `messages` | | `[]` | Zusätzliche feste Nachrichten (`name`, `text` oder `entity`, `icon`, `duration`) |
 | `mic_default` | | `false` | Mikrofon beim Öffnen an |
