@@ -7,7 +7,7 @@ Das Paket besteht aus drei Teilen:
 | Datei | Zweck |
 |---|---|
 | `blueprints/doorbell_notification_media.yaml` | Automation-Blueprint: Snapshot, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
-| `blueprints/klingel_ansicht_oeffnen.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen, automatisch zurück |
+| `blueprints/klingel_ansicht_oeffnen.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen |
 | `dist/klingel-panel-card.js` | Lovelace-Karte `custom:klingel-panel-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
 | `examples/dashboard_klingel.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
 
@@ -121,7 +121,7 @@ Oder manuell nach `/config/blueprints/automation/klingel/` kopieren und unter **
 
 [![Skript-Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
 
-Erzeugt ein Skript, das das Tablet zur Klingel-Ansicht schickt und nach der eingestellten Zeit zurück (0 = bleibt dort). Erneutes Ausführen startet die Zeit neu. Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
+Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück geht es über `idle_return` der Karte (nach einigen Minuten ohne Berührung) oder den Zurück-Button. Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
 
 ## Konfiguration
 
@@ -146,6 +146,7 @@ Erzeugt ein Skript, das das Tablet zur Klingel-Ansicht schickt und nach der eing
 | `sound_default` | | `true` | Ton beim Öffnen an |
 | `fullscreen` | | `true` | Vollbild über Header und Seitenleiste |
 | `height` | | `100vh` | Höhe ohne Vollbild |
+| `idle_return` | | `0` | Minuten ohne Berührung, danach zurück zu `back_path` (0 = aus). Bei eingeschaltetem Mikrofon wird nicht zurückgesprungen. |
 
 Beispiel:
 

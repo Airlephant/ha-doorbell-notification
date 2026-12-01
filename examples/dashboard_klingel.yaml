@@ -19,6 +19,7 @@ views:
         talk_player: media_player.reolink_talk_intercom_reolink
         tts_entity: tts.home_assistant_cloud
         message_label: Sprachnachricht   # Label der Text-Helfer
+        idle_return: 5                   # Minuten ohne Beruehrung -> zurueck (0 = aus)
         mic_default: false
         sound_default: true
         height: 100vh
