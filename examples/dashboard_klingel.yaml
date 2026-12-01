@@ -1,6 +1,6 @@
 # Dashboard "dashboard-klingel" -> Bearbeiten -> drei Punkte -> Raw-Konfigurationseditor
 # und diesen Inhalt komplett einfuegen.
-# Vorher die Ressource /local/klingel-panel-card.js?v=8 (JavaScript-Modul) anlegen.
+# Vorher die Karte installieren (HACS oder manuell, siehe README).
 title: Klingel
 views:
   - title: Live

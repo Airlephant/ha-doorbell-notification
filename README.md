@@ -7,7 +7,7 @@ Das Paket besteht aus drei Teilen:
 | Datei | Zweck |
 |---|---|
 | `blueprints/doorbell_notification_media.yaml` | Automation-Blueprint: Snapshot, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
-| `www/klingel-panel-card.js` | Lovelace-Karte `custom:klingel-panel-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
+| `dist/klingel-panel-card.js` | Lovelace-Karte `custom:klingel-panel-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
 | `examples/dashboard_klingel.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
 
 ## Funktionen
@@ -76,7 +76,18 @@ Prüfen, ob die Klingel einen Rückkanal hat: Stream in der go2rtc-Oberfläche s
 
 ### 2. Karte installieren
 
-1. `www/klingel-panel-card.js` nach `/config/www/` kopieren.
+**Über HACS (empfohlen)**
+
+1. HACS → ⋮ → **Benutzerdefinierte Repositories**
+2. Repository `https://github.com/airlephant/doorbell_notification`, Typ **Dashboard**, hinzufügen.
+3. „Klingel Panel Card“ suchen und herunterladen. HACS legt die Ressource automatisch an.
+4. Browser bzw. Tablet neu laden.
+
+Updates erscheinen danach in HACS. HACS funktioniert nur mit öffentlichen Repositories.
+
+**Manuell**
+
+1. `dist/klingel-panel-card.js` nach `/config/www/` kopieren.
 2. **Einstellungen → Dashboards → ⋮ → Ressourcen → Hinzufügen**
    URL `/local/klingel-panel-card.js?v=1`, Typ **JavaScript-Modul**.
 3. Nach jedem Update der Datei die Zahl hinter `?v=` erhöhen.
@@ -101,7 +112,7 @@ Die Karte zeigt automatisch alle Text-Helfer mit diesem Label, sortiert nach Nam
 
 ### 5. Blueprint importieren
 
-[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FBENUTZER%2FREPO%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
 
 Oder manuell nach `/config/blueprints/automation/klingel/` kopieren und unter **Einstellungen → Automationen → Blueprints** neu laden.
 
@@ -172,7 +183,7 @@ Netzwerkspeicher unter **Einstellungen → System → Speicher** mit Verwendung 
 | Kein Mikrofon am Tablet | HA muss per HTTPS laufen oder Kiosk Satellite mit „Proxy für sicheren Kontext“. Mikrofon-Berechtigung der App prüfen. Wake-Word-Erkennung kann das Mikrofon belegen. |
 | Kein Ton in der Kiosk-Kameraansicht | Kiosk Satellite: „Play sound for a single camera“ einschalten |
 | Sprachnachricht abgehackt | Nicht gleichzeitig den go2rtc-Rückkanal nutzen. Die Karte entfernt die Mikrofonspur während Ansagen. Gegenprobe mit geschlossener Ansicht über `tts.speak`. |
-| Alte Kartenversion | Zahl hinter `?v=` erhöhen. Die Version steht unten in der Seitenleiste. |
+| Alte Kartenversion | HACS: Update installieren und neu laden. Manuell: Zahl hinter `?v=` erhöhen. Die Version steht unten in der Seitenleiste. |
 | go2rtc zeigt alte Version | Die eingebaute Kopie der WebRTC-Integration belegt Port 1984 (siehe Installation, Schritt 1) |
 | Keine Push-Nachricht | Ablaufverfolgung der Automation prüfen. Nach Blueprint-Updates die Automation einmal öffnen und speichern. |
 | Sprachnachrichten fehlen in der Karte | Label am Text-Helfer prüfen. Wenn das Frontend keine Labels liefert, braucht die Karte einen Admin-Benutzer. |
