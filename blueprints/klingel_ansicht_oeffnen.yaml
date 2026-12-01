@@ -1,0 +1,73 @@
+blueprint:
+  name: Klingel-Ansicht manuell öffnen
+  description: >
+    Skript, das das Wandtablet (Kiosk Satellite) zur Klingel-Ansicht schickt und
+    nach einer einstellbaren Zeit wieder zurück. Erneutes Ausführen startet die
+    Zeit neu. Passend zum Blueprint "Doorbell cam actionable notification (media storage)".
+  domain: script
+  source_url: https://github.com/airlephant/doorbell_notification/blob/main/blueprints/klingel_ansicht_oeffnen.yaml
+  input:
+    tablet_select:
+      name: Tablet-Navigation (Kiosk Satellite)
+      description: Auswahl-Entität des Tablets, mit der HA zu einer Dashboard-Ansicht navigiert.
+      selector:
+        entity:
+          domain: select
+          multiple: false
+    doorbell_view:
+      name: Klingel-Ansicht
+      description: Option der Auswahl-Entität, exakt wie dort angezeigt, z. B. dashboard-klingel/live
+      selector:
+        text:
+    home_view:
+      name: Zurück-Ansicht
+      description: Option der Auswahl-Entität für das normale Dashboard, exakt wie dort angezeigt.
+      selector:
+        text:
+    return_after:
+      name: Zurück nach
+      description: Minuten bis zur Rückkehr. 0 = Tablet bleibt auf der Klingel-Ansicht.
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 60
+          step: 1
+          unit_of_measurement: min
+          mode: slider
+
+mode: restart
+icon: mdi:doorbell-video
+
+variables:
+  tablet: !input tablet_select
+  view_doorbell: !input doorbell_view
+  view_home: !input home_view
+  return_min: !input return_after
+
+sequence:
+  - alias: Tablet zur Klingel-Ansicht
+    action: select.select_option
+    target:
+      entity_id: "{{ tablet }}"
+    data:
+      option: "{{ view_doorbell }}"
+
+  - alias: Ohne Rückkehrzeit hier fertig
+    condition: template
+    value_template: "{{ return_min | int(0) > 0 }}"
+
+  - alias: Wartezeit
+    delay:
+      minutes: "{{ return_min | int }}"
+
+  - alias: Nur zurück, wenn das Tablet noch auf der Klingel-Ansicht ist
+    condition: template
+    value_template: "{{ states(tablet) == view_doorbell }}"
+
+  - alias: Tablet zurück
+    action: select.select_option
+    target:
+      entity_id: "{{ tablet }}"
+    data:
+      option: "{{ view_home }}"

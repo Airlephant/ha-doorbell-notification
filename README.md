@@ -7,6 +7,7 @@ Das Paket besteht aus drei Teilen:
 | Datei | Zweck |
 |---|---|
 | `blueprints/doorbell_notification_media.yaml` | Automation-Blueprint: Snapshot, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
+| `blueprints/klingel_ansicht_oeffnen.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen, automatisch zurück |
 | `dist/klingel-panel-card.js` | Lovelace-Karte `custom:klingel-panel-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
 | `examples/dashboard_klingel.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
 
@@ -115,6 +116,12 @@ Die Karte zeigt automatisch alle Text-Helfer mit diesem Label, sortiert nach Nam
 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
 
 Oder manuell nach `/config/blueprints/automation/klingel/` kopieren und unter **Einstellungen → Automationen → Blueprints** neu laden.
+
+### 6. Klingel-Ansicht manuell öffnen (optional)
+
+[![Skript-Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
+
+Erzeugt ein Skript, das das Tablet zur Klingel-Ansicht schickt und nach der eingestellten Zeit zurück (0 = bleibt dort). Erneutes Ausführen startet die Zeit neu. Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
 
 ## Konfiguration
 
