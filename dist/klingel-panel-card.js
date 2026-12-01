@@ -26,9 +26,10 @@
  *   sound_default: true
  *   height: 100vh
  *   fullscreen: true    # deckt HA-Header/Seitenleiste ab (aus im Bearbeitungsmodus ?edit=1)
+ *   idle_return: 5      # Minuten ohne Beruehrung -> zurueck zu back_path (0 = aus)
  */
 
-const KPC_VERSION = "1.6.0";
+const KPC_VERSION = "1.7.0";
 
 function deepAll(root, pred, out = []) {
   if (!root) return out;
@@ -83,6 +84,7 @@ class KlingelPanelCard extends HTMLElement {
       sound_default: true,
       height: "100vh",
       fullscreen: true,
+      idle_return: 0,
       ...config,
     };
     this._micOn = !!this._config.mic_default;
@@ -109,7 +111,10 @@ class KlingelPanelCard extends HTMLElement {
     if (bell && hass.states[bell]) this._lastBellChange = hass.states[bell].last_changed;
 
     if (first) this._loadSnapshots();
-    else if (bellChanged) setTimeout(() => this._loadSnapshots(), 4000);
+    else if (bellChanged) {
+      setTimeout(() => this._loadSnapshots(), 4000);
+      this._resetIdle();
+    }
 
     this._refreshLabelMessages(first);
     this._updateState();
@@ -121,6 +126,7 @@ class KlingelPanelCard extends HTMLElement {
 
   connectedCallback() {
     if (this._portal && !this._portal.isConnected) document.body.appendChild(this._portal);
+    this._resetIdle();
     this._clockTimer = setInterval(() => this._updateClock(), 15000);
     this._snapTimer = setInterval(() => this._loadSnapshots(), 60000);
     if (this._built) {
@@ -140,6 +146,7 @@ class KlingelPanelCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    clearTimeout(this._idleTimer);
     if (this._portal) this._portal.remove();
     clearInterval(this._micTimer);
     clearInterval(this._clockTimer);
@@ -477,6 +484,7 @@ class KlingelPanelCard extends HTMLElement {
     this._el.light.addEventListener("click", () => this._toggleLight());
     this._el.door.addEventListener("click", () => this._openDoor());
     this._el.back.addEventListener("click", () => this._goBack());
+    this._sr.querySelector(".root").addEventListener("pointerdown", () => this._resetIdle(), { passive: true });
 
     this._renderMessages();
 
@@ -616,7 +624,19 @@ class KlingelPanelCard extends HTMLElement {
     setTimeout(() => this._updateState(), 2500);
   }
 
+  _resetIdle() {
+    clearTimeout(this._idleTimer);
+    const min = Number(this._config && this._config.idle_return) || 0;
+    if (min <= 0 || !this.isConnected) return;
+    this._idleTimer = setTimeout(() => {
+      // Nicht mitten im Gespraech zurueckspringen
+      if (this._micOn) return this._resetIdle();
+      if (this.isConnected) this._goBack();
+    }, min * 60000);
+  }
+
   _goBack() {
+    clearTimeout(this._idleTimer);
     const path = this._config.back_path || "/";
     history.pushState(null, "", path);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
