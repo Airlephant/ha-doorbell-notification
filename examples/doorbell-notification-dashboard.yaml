@@ -1,4 +1,4 @@
-# Dashboard "dashboard-klingel" -> Bearbeiten -> drei Punkte -> Raw-Konfigurationseditor
+# Dashboard mit URL "doorbell-notification" -> Bearbeiten -> drei Punkte -> Raw-Konfigurationseditor
 # und diesen Inhalt komplett einfuegen.
 # Vorher die Karte installieren (HACS oder manuell, siehe README).
 title: Klingel
@@ -6,8 +6,9 @@ views:
   - title: Live
     path: live
     type: panel
+    # theme: doorbell-notification-light   # optional, siehe examples/doorbell-notification-theme.yaml
     cards:
-      - type: custom:klingel-panel-card
+      - type: custom:doorbell-notification-card
         stream: camera.reolink_intercom_2wege
         title: Haustür
         back_path: /HAUSPANEL-PFAD-HIER-EINTRAGEN

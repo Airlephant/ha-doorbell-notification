@@ -1,4 +1,4 @@
-# Klingel-Panel für Home Assistant
+# Doorbell Notification für Home Assistant
 
 [English](README.md) | **Deutsch**
 
@@ -8,11 +8,11 @@ Das Paket besteht aus diesen Teilen:
 
 | Datei | Zweck |
 |---|---|
-| `blueprints/doorbell_notification_media.yaml` | Automation-Blueprint: Snapshot, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
-| `blueprints/klingel_ansicht_oeffnen.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen |
-| `dist/klingel-panel-card.js` | Lovelace-Karte `custom:klingel-panel-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
-| `examples/dashboard_klingel.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
-| `examples/theme_klingel.yaml` | Beispiel-Themes (dunkel und hell) für die Kartenfarben |
+| `blueprints/doorbell-notification.yaml` | Automation-Blueprint: Snapshot, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
+| `blueprints/doorbell-notification-open-view.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen |
+| `dist/doorbell-notification.js` | Lovelace-Karte `custom:doorbell-notification-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
+| `examples/doorbell-notification-dashboard.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
+| `examples/doorbell-notification-theme.yaml` | Beispiel-Themes (dunkel und hell) für die Kartenfarben |
 
 ## Funktionen
 
@@ -86,24 +86,24 @@ Prüfen, ob die Klingel einen Rückkanal hat: Stream in der go2rtc-Oberfläche s
 
 1. HACS → ⋮ → **Benutzerdefinierte Repositories**
 2. Repository `https://github.com/Airlephant/doorbell-notification`, Typ **Dashboard**, hinzufügen.
-3. „Klingel Panel Card“ suchen und herunterladen. HACS legt die Ressource automatisch an.
+3. „Doorbell Notification“ suchen und herunterladen. HACS legt die Ressource automatisch an.
 4. Browser bzw. Tablet neu laden.
 
 Updates erscheinen danach in HACS. HACS funktioniert nur mit öffentlichen Repositories.
 
 **Manuell**
 
-1. `dist/klingel-panel-card.js` nach `/config/www/` kopieren.
+1. `dist/doorbell-notification.js` nach `/config/www/` kopieren.
 2. **Einstellungen → Dashboards → ⋮ → Ressourcen → Hinzufügen**
-   URL `/local/klingel-panel-card.js?v=1`, Typ **JavaScript-Modul**.
+   URL `/local/doorbell-notification.js?v=1`, Typ **JavaScript-Modul**.
 3. Nach jedem Update der Datei die Zahl hinter `?v=` erhöhen.
 
 ### 3. Dashboard anlegen
 
-1. **Einstellungen → Dashboards → Dashboard hinzufügen**, URL z. B. `dashboard-klingel`.
-2. Bearbeiten → ⋮ → **Raw-Konfigurationseditor**, Inhalt von `examples/dashboard_klingel.yaml` einfügen und anpassen.
+1. **Einstellungen → Dashboards → Dashboard hinzufügen**, URL z. B. `doorbell-notification`.
+2. Bearbeiten → ⋮ → **Raw-Konfigurationseditor**, Inhalt von `examples/doorbell-notification-dashboard.yaml` einfügen und anpassen.
 
-Im Vollbildmodus verdeckt die Karte den HA-Header. Zum Bearbeiten die Ansicht mit `?edit=1` aufrufen, z. B. `/dashboard-klingel/live?edit=1`.
+Im Vollbildmodus verdeckt die Karte den HA-Header. Zum Bearbeiten die Ansicht mit `?edit=1` aufrufen, z. B. `/doorbell-notification/live?edit=1`.
 
 ### 4. Sprachnachrichten anlegen
 
@@ -118,19 +118,21 @@ Die Karte zeigt automatisch alle Text-Helfer mit diesem Label, sortiert nach Nam
 
 ### 5. Blueprint importieren
 
-[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell-notification.yaml)
 
-Oder manuell nach `/config/blueprints/automation/klingel/` kopieren und unter **Einstellungen → Automationen → Blueprints** neu laden.
+Oder manuell nach `/config/blueprints/automation/doorbell-notification/` kopieren und unter **Einstellungen → Automationen → Blueprints** neu laden.
 
 ### 6. Klingel-Ansicht manuell öffnen (optional)
 
-[![Skript-Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
+[![Skript-Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell-notification-open-view.yaml)
+
+Manuell: nach `/config/blueprints/script/doorbell-notification/` kopieren.
 
 Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück geht es über `idle_return` der Karte (nach einigen Minuten ohne Berührung) oder den Zurück-Button. Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
 
 ## Konfiguration
 
-### Karte `custom:klingel-panel-card`
+### Karte `custom:doorbell-notification-card`
 
 | Option | Pflicht | Standard | Beschreibung |
 |---|---|---|---|
@@ -157,7 +159,7 @@ Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück g
 Beispiel:
 
 ```yaml
-type: custom:klingel-panel-card
+type: custom:doorbell-notification-card
 stream: haustuer
 title: Haustür
 back_path: /lovelace/0
@@ -169,7 +171,7 @@ message_label: Sprachnachricht
 
 ### Farben per Theme
 
-Alle Farben der Karte sind Theme-Variablen mit Standardwerten. Nicht gesetzte Variablen behalten den Standard. Die Variablen können in jedes bestehende Theme eingetragen werden oder in ein eigenes, das in der Ansicht unter **Theme** oder im Benutzerprofil ausgewählt wird. Beispiel: `examples/theme_klingel.yaml`.
+Alle Farben der Karte sind Theme-Variablen mit Standardwerten. Nicht gesetzte Variablen behalten den Standard. Die Variablen können in jedes bestehende Theme eingetragen werden oder in ein eigenes, das in der Ansicht unter **Theme** oder im Benutzerprofil ausgewählt wird. Beispiel: `examples/doorbell-notification-theme.yaml`.
 
 | Variable | Standard | Wirkt auf |
 |---|---|---|
@@ -211,6 +213,21 @@ Im Vollbild hängt die Karte außerhalb der Ansicht. Sie übernimmt die Werte tr
 | Antwort möglich für | Minuten, in denen die Buttons am Handy wirken. Nach einer Antwort wird die Benachrichtigung auf allen gewählten Handys entfernt. |
 
 Android zeigt höchstens drei Buttons pro Benachrichtigung: Live, eine feste Nachricht und Antworten.
+
+## Umstieg von klingel-panel-card (vor 1.10.0)
+
+Dateien und Namen heißen jetzt wie das Repository. Alte Installationen laufen weiter, bis umgestellt wird. Diese Schritte sind von Hand nötig:
+
+| Alt | Neu |
+|---|---|
+| `klingel-panel-card.js` | `doorbell-notification.js` (neue Ressource anlegen, alte löschen) |
+| `custom:klingel-panel-card` | `custom:doorbell-notification-card` (alter Typ funktioniert weiter als Alias) |
+| `blueprints/automation/klingel/doorbell_notification_media.yaml` | `blueprints/automation/doorbell-notification/doorbell-notification.yaml` |
+| `klingel_ansicht_oeffnen.yaml` | `doorbell-notification-open-view.yaml` |
+| Dashboard-URL `dashboard-klingel` | `doorbell-notification` |
+| Themes `klingel_dunkel` / `klingel_hell` | `doorbell-notification-dark` / `doorbell-notification-light` |
+
+Automationen und Skripte aus einem Blueprint speichern dessen Pfad. In `automations.yaml` bzw. `scripts.yaml` bei `use_blueprint: path:` den neuen Pfad eintragen oder neu anlegen. Nach geänderter Dashboard-URL auch die Blueprint-Felder „Klingel-Ansicht“ und „Ziel Live-Button“ sowie die Option in Kiosk Satellite anpassen.
 
 ## Snapshots auf einem Netzwerkspeicher
 

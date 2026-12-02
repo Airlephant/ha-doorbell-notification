@@ -1,5 +1,5 @@
 {
-  "name": "Klingel Panel Card",
-  "filename": "klingel-panel-card.js",
+  "name": "Doorbell Notification",
+  "filename": "doorbell-notification.js",
   "render_readme": true
 }

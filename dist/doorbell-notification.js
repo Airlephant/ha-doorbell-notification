@@ -1,9 +1,11 @@
 /*
- * klingel-panel-card – Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil
+ * doorbell-notification-card – Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil
  * Benoetigt: WebRTC Camera (HACS) fuer custom:webrtc-camera
+ * Repo: https://github.com/Airlephant/doorbell-notification
+ * Alter Typ custom:klingel-panel-card funktioniert weiter (Alias).
  *
  * Konfiguration (Beispiel):
- *   type: custom:klingel-panel-card
+ *   type: custom:doorbell-notification-card
  *   stream: camera.reolink_intercom_2wege   # go2rtc-Streamname (Pflicht)
  *   title: Haustür
  *   back_path: /hauspanel                    # Pfad von HausPanel
@@ -30,10 +32,10 @@
  *   idle_return: 5      # Minuten ohne Beruehrung -> zurueck zu back_path (0 = aus)
  *
  * Farben: ueber Theme-Variablen kpc-* im HA-Theme (Liste KPC_THEME_VARS),
- * Beispiel in examples/theme_klingel.yaml
+ * Beispiel in examples/doorbell-notification-theme.yaml
  */
 
-const KPC_VERSION = "1.9.0";
+const KPC_VERSION = "1.10.0";
 
 // Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
 const KPC_THEME_VARS = [
@@ -90,7 +92,7 @@ function fmtRelative(d) {
 class KlingelPanelCard extends HTMLElement {
   setConfig(config) {
     if (!config || !config.stream) {
-      throw new Error("klingel-panel-card: 'stream' (go2rtc-Streamname) fehlt");
+      throw new Error("doorbell-notification-card: 'stream' (go2rtc-Streamname) fehlt");
     }
     this._config = {
       title: "Haustür",
@@ -192,7 +194,7 @@ class KlingelPanelCard extends HTMLElement {
       // das Vollbild nicht einschraenken
       if (!this._portal) {
         this._portal = document.createElement("div");
-        this._portal.className = "klingel-panel-portal";
+        this._portal.className = "doorbell-notification-portal";
         this._portal.attachShadow({ mode: "open" });
       }
       if (this.isConnected && !this._portal.isConnected) document.body.appendChild(this._portal);
@@ -509,7 +511,7 @@ class KlingelPanelCard extends HTMLElement {
             <span class="ic"><ha-icon icon="mdi:arrow-left"></ha-icon></span>
             <span class="tx"><div class="n">Zurück</div><div class="s">zu HausPanel</div></span>
           </button>
-          <div class="ver">klingel-panel-card ${KPC_VERSION}</div>
+          <div class="ver">doorbell-notification ${KPC_VERSION}</div>
         </div>
       </div>
     `;
@@ -1103,13 +1105,20 @@ class KlingelPanelCard extends HTMLElement {
   }
 }
 
+// Alter Kartentyp bleibt als Alias, damit bestehende Dashboards weiterlaufen
+class KlingelPanelCardLegacy extends KlingelPanelCard {}
+
 if (!customElements.get("klingel-panel-card")) {
-  customElements.define("klingel-panel-card", KlingelPanelCard);
+  customElements.define("klingel-panel-card", KlingelPanelCardLegacy);
+}
+
+if (!customElements.get("doorbell-notification-card")) {
+  customElements.define("doorbell-notification-card", KlingelPanelCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: "klingel-panel-card",
-    name: "Klingel Panel",
+    type: "doorbell-notification-card",
+    name: "Doorbell Notification",
     description: "Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil",
   });
-  console.info(`%c KLINGEL-PANEL-CARD %c ${KPC_VERSION} `, "background:#2d4b4f;color:#fff", "background:#f6c844;color:#1d2433");
+  console.info(`%c DOORBELL-NOTIFICATION %c ${KPC_VERSION} `, "background:#2d4b4f;color:#fff", "background:#f6c844;color:#1d2433");
 }

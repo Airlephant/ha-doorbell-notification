@@ -1,5 +1,5 @@
 blueprint:
-  name: Doorbell cam actionable notification (media storage)
+  name: Doorbell Notification
   description: >
     Sendet bei Klingeln eine Push-Nachricht mit Snapshot an die Companion App.
     Snapshots werden unter /media gespeichert (nur mit Anmeldung abrufbar),
@@ -60,7 +60,7 @@ blueprint:
       description: >
         Leer = Kamera-Popup der Companion App.
         Fuer Gegensprechen den Pfad einer Dashboard-Ansicht mit WebRTC-Camera-Karte
-        eintragen, z. B. /dashboard-klingel/live
+        eintragen, z. B. /doorbell-notification/live
       default: ""
       selector:
         text:
@@ -76,7 +76,7 @@ blueprint:
       name: Klingel-Ansicht
       description: >
         Option der Auswahl-Entitaet fuer die Panel-Ansicht mit WebRTC-Karte,
-        exakt wie in der Auswahl angezeigt, z. B. dashboard-klingel/live
+        exakt wie in der Auswahl angezeigt, z. B. doorbell-notification/live
       default: ""
       selector:
         text:
@@ -131,7 +131,7 @@ blueprint:
           step: 1
           unit_of_measurement: min
           mode: slider
-  source_url: https://github.com/Airlephant/doorbell-notification/blob/main/blueprints/doorbell_notification_media.yaml
+  source_url: https://github.com/Airlephant/doorbell-notification/blob/main/blueprints/doorbell-notification.yaml
 
 mode: parallel
 max: 10
