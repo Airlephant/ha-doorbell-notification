@@ -169,6 +169,7 @@ actions:
       image_url: "/media/local/{{ folder }}/{{ ts }}.jpg"
       action_msg: "{{ 'KLINGEL_MSG_' ~ context.id }}"
       action_reply: "{{ 'KLINGEL_REPLY_' ~ context.id }}"
+      notify_tag: "{{ 'klingel_' ~ context.id }}"
       push_actions: >
         {% set a = [{'action': 'URI', 'title': live_title_v, 'uri': live_target}] %}
         {% if talk | string | length > 0 and push_msg | string | length > 0 and states(push_msg) not in ['', 'unknown', 'unavailable'] %}
@@ -199,6 +200,7 @@ actions:
             data:
               push:
                 sound: !input ios_sound
+              tag: "{{ notify_tag }}"
               ttl: 0
               priority: high
               image: "{{ image_url }}"
@@ -268,6 +270,16 @@ actions:
             timeout:
               minutes: "{{ reply_min }}"
             continue_on_timeout: false
+          - alias: Benachrichtigung auf allen Handys entfernen
+            repeat:
+              for_each: "{{ devices }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  continue_on_error: true
+                  data:
+                    message: clear_notification
+                    data:
+                      tag: "{{ notify_tag }}"
           - variables:
               speak_text: >
                 {% if wait.trigger.event.data.action == action_reply %}

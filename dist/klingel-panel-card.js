@@ -28,9 +28,33 @@
  *   height: 100vh
  *   fullscreen: true    # deckt HA-Header/Seitenleiste ab (aus im Bearbeitungsmodus ?edit=1)
  *   idle_return: 5      # Minuten ohne Beruehrung -> zurueck zu back_path (0 = aus)
+ *
+ * Farben: ueber Theme-Variablen kpc-* im HA-Theme (Liste KPC_THEME_VARS),
+ * Beispiel in examples/theme_klingel.yaml
  */
 
-const KPC_VERSION = "1.8.1";
+const KPC_VERSION = "1.9.0";
+
+// Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
+const KPC_THEME_VARS = [
+  "kpc-text",
+  "kpc-text-muted",
+  "kpc-tile-background",
+  "kpc-tile-background-strong",
+  "kpc-border-color",
+  "kpc-yellow",
+  "kpc-green",
+  "kpc-blue",
+  "kpc-red",
+  "kpc-on-accent",
+  "kpc-on-red",
+  "kpc-background",
+  "kpc-video-background",
+  "kpc-badge-background",
+  "kpc-armed-background",
+  "kpc-overlay-background",
+  "kpc-font-family",
+];
 
 function deepAll(root, pred, out = []) {
   if (!root) return out;
@@ -107,6 +131,10 @@ class KlingelPanelCard extends HTMLElement {
       this._createCamera();
     }
     if (this._cam) this._cam.hass = hass;
+    if (first || hass.themes !== this._lastThemes) {
+      this._lastThemes = hass.themes;
+      this._syncTheme();
+    }
 
     const bell = this._config.doorbell_entity;
     const bellChanged = bell && hass.states[bell] && hass.states[bell].last_changed !== this._lastBellChange;
@@ -128,6 +156,7 @@ class KlingelPanelCard extends HTMLElement {
 
   connectedCallback() {
     if (this._portal && !this._portal.isConnected) document.body.appendChild(this._portal);
+    this._syncTheme();
     this._resetIdle();
     this._clockTimer = setInterval(() => this._updateClock(), 15000);
     this._snapTimer = setInterval(() => this._loadSnapshots(), 60000);
@@ -177,18 +206,28 @@ class KlingelPanelCard extends HTMLElement {
   _build() {
     this._ensureRoot();
     const c = this._config;
+    this._syncTheme();
     this._sr.innerHTML = `
       <style>
         :host {
-          --kpc-text: #f2f4f5;
-          --kpc-muted: rgba(255, 255, 255, 0.6);
-          --kpc-glass: rgba(255, 255, 255, 0.07);
-          --kpc-glass-strong: rgba(255, 255, 255, 0.11);
-          --kpc-border: rgba(255, 255, 255, 0.12);
-          --kpc-yellow: #f6c844;
-          --kpc-green: #8fd3a7;
-          --kpc-blue: #8fb3e0;
-          --kpc-red: #f06262;
+          /* Interne Werte: im HA-Theme ueber kpc-* ueberschreibbar (siehe README, Theme) */
+          --_text: var(--kpc-text, #f2f4f5);
+          --_muted: var(--kpc-text-muted, rgba(255, 255, 255, 0.6));
+          --_glass: var(--kpc-tile-background, rgba(255, 255, 255, 0.07));
+          --_glass-strong: var(--kpc-tile-background-strong, rgba(255, 255, 255, 0.11));
+          --_border: var(--kpc-border-color, rgba(255, 255, 255, 0.12));
+          --_yellow: var(--kpc-yellow, #f6c844);
+          --_green: var(--kpc-green, #8fd3a7);
+          --_blue: var(--kpc-blue, #8fb3e0);
+          --_red: var(--kpc-red, #f06262);
+          --_on-accent: var(--kpc-on-accent, #1d2433);
+          --_on-red: var(--kpc-on-red, #ffffff);
+          --_bg: var(--kpc-background, linear-gradient(160deg, #2d4b4f 0%, #24363f 45%, #1d2433 100%));
+          --_video-bg: var(--kpc-video-background, #000000);
+          --_badge-bg: var(--kpc-badge-background, rgba(20, 28, 36, 0.6));
+          --_armed-bg: var(--kpc-armed-background, #f4f1ea);
+          --_overlay-bg: var(--kpc-overlay-background, rgba(10, 14, 20, 0.85));
+          --_font: var(--kpc-font-family, "Outfit", var(--paper-font-body1_-_font-family, system-ui), system-ui, sans-serif);
           display: block;
         }
         * { box-sizing: border-box; }
@@ -199,9 +238,9 @@ class KlingelPanelCard extends HTMLElement {
           display: flex;
           gap: 16px;
           padding: 16px;
-          color: var(--kpc-text);
-          font-family: "Outfit", var(--paper-font-body1_-_font-family, system-ui), system-ui, sans-serif;
-          background: linear-gradient(160deg, #2d4b4f 0%, #24363f 45%, #1d2433 100%);
+          color: var(--_text);
+          font-family: var(--_font);
+          background: var(--_bg);
           overflow: hidden;
         }
         .video {
@@ -210,8 +249,8 @@ class KlingelPanelCard extends HTMLElement {
           position: relative;
           border-radius: 22px;
           overflow: hidden;
-          background: #000;
-          border: 1px solid var(--kpc-border);
+          background: var(--_video-bg);
+          border: 1px solid var(--_border);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -238,16 +277,16 @@ class KlingelPanelCard extends HTMLElement {
           gap: 8px;
           padding: 8px 14px;
           border-radius: 999px;
-          background: rgba(20, 28, 36, 0.6);
+          background: var(--_badge-bg);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
-          border: 1px solid var(--kpc-border);
+          border: 1px solid var(--_border);
           font-size: 14px;
           font-weight: 600;
         }
-        .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--kpc-red); }
+        .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--_red); }
         .badge.ringing .dot { animation: pulse 1s infinite; }
-        .badge.live .dot { background: var(--kpc-green); }
+        .badge.live .dot { background: var(--_green); }
         @keyframes pulse { 50% { opacity: 0.2; transform: scale(1.6); } }
 
         .side {
@@ -259,8 +298,8 @@ class KlingelPanelCard extends HTMLElement {
           gap: 14px;
           padding: 18px 16px;
           border-radius: 24px;
-          background: var(--kpc-glass);
-          border: 1px solid var(--kpc-border);
+          background: var(--_glass);
+          border: 1px solid var(--_border);
           backdrop-filter: blur(14px);
           -webkit-backdrop-filter: blur(14px);
           overflow-y: auto;
@@ -271,7 +310,7 @@ class KlingelPanelCard extends HTMLElement {
           font-weight: 600;
           letter-spacing: 0.12em;
           text-transform: uppercase;
-          color: var(--kpc-muted);
+          color: var(--_muted);
         }
         .clock { font-size: 40px; font-weight: 300; line-height: 1.05; margin-top: 4px; }
         .label {
@@ -279,7 +318,7 @@ class KlingelPanelCard extends HTMLElement {
           font-weight: 600;
           letter-spacing: 0.12em;
           text-transform: uppercase;
-          color: var(--kpc-muted);
+          color: var(--_muted);
           margin-bottom: 8px;
           display: flex;
           align-items: center;
@@ -289,13 +328,13 @@ class KlingelPanelCard extends HTMLElement {
           font-size: 10px;
           padding: 2px 7px;
           border-radius: 999px;
-          background: var(--kpc-glass-strong);
-          color: var(--kpc-text);
+          background: var(--_glass-strong);
+          color: var(--_text);
           letter-spacing: 0;
         }
         .last { display: flex; align-items: baseline; gap: 10px; }
         .last .t { font-size: 26px; font-weight: 500; }
-        .last .r { font-size: 13px; color: var(--kpc-muted); }
+        .last .r { font-size: 13px; color: var(--_muted); }
 
         .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .tile {
@@ -305,9 +344,9 @@ class KlingelPanelCard extends HTMLElement {
           gap: 10px;
           padding: 10px 12px;
           border-radius: 16px;
-          background: var(--kpc-glass);
-          border: 1px solid var(--kpc-border);
-          color: var(--kpc-text);
+          background: var(--_glass);
+          border: 1px solid var(--_border);
+          color: var(--_text);
           cursor: pointer;
           user-select: none;
           -webkit-tap-highlight-color: transparent;
@@ -324,19 +363,19 @@ class KlingelPanelCard extends HTMLElement {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: var(--kpc-glass-strong);
-          color: var(--kpc-text);
+          background: var(--_glass-strong);
+          color: var(--_text);
           --mdc-icon-size: 20px;
         }
         .tile .tx { min-width: 0; }
         .tile .n { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tile .s { font-size: 12px; color: var(--kpc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tile.on-green .ic { background: var(--kpc-green); color: #1d2433; }
-        .tile.on-blue .ic { background: var(--kpc-blue); color: #1d2433; }
-        .tile.on-yellow .ic { background: var(--kpc-yellow); color: #1d2433; }
-        .tile.armed { background: #f4f1ea; color: #1d2433; }
-        .tile.armed .s { color: rgba(29, 36, 51, 0.7); }
-        .tile.armed .ic { background: var(--kpc-red); color: #fff; }
+        .tile .s { font-size: 12px; color: var(--_muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile.on-green .ic { background: var(--_green); color: var(--_on-accent); }
+        .tile.on-blue .ic { background: var(--_blue); color: var(--_on-accent); }
+        .tile.on-yellow .ic { background: var(--_yellow); color: var(--_on-accent); }
+        .tile.armed { background: var(--_armed-bg); color: var(--_on-accent); }
+        .tile.armed .s { color: var(--_on-accent); opacity: 0.7; }
+        .tile.armed .ic { background: var(--_red); color: var(--_on-red); }
         .tile.wide { grid-column: 1 / -1; }
         .vol { cursor: default; }
         .vol .tx { flex: 1; }
@@ -345,10 +384,10 @@ class KlingelPanelCard extends HTMLElement {
           flex: 1;
           min-width: 0;
           height: 28px;
-          accent-color: var(--kpc-blue);
+          accent-color: var(--_blue);
           background: transparent;
         }
-        .vol .pct { font-size: 12px; color: var(--kpc-muted); width: 38px; text-align: right; }
+        .vol .pct { font-size: 12px; color: var(--_muted); width: 38px; text-align: right; }
         .hidden { display: none !important; }
 
         .snaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -357,8 +396,8 @@ class KlingelPanelCard extends HTMLElement {
           aspect-ratio: 4 / 3;
           border-radius: 12px;
           overflow: hidden;
-          border: 1px solid var(--kpc-border);
-          background: var(--kpc-glass);
+          border: 1px solid var(--_border);
+          background: var(--_glass);
           cursor: pointer;
         }
         .snap img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -370,11 +409,11 @@ class KlingelPanelCard extends HTMLElement {
           font-weight: 600;
           background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
         }
-        .empty { font-size: 13px; color: var(--kpc-muted); }
+        .empty { font-size: 13px; color: var(--_muted); }
 
         .spacer { flex: 1; }
         .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
-        .ver { font-size: 10px; color: var(--kpc-muted); text-align: right; opacity: 0.6; }
+        .ver { font-size: 10px; color: var(--_muted); text-align: right; opacity: 0.6; }
 
         .overlay {
           position: fixed;
@@ -385,14 +424,14 @@ class KlingelPanelCard extends HTMLElement {
           align-items: center;
           justify-content: center;
           gap: 12px;
-          background: rgba(10, 14, 20, 0.85);
+          background: var(--_overlay-bg);
           backdrop-filter: blur(6px);
           -webkit-backdrop-filter: blur(6px);
-          color: var(--kpc-text);
+          color: var(--_text);
           font-family: inherit;
         }
         .overlay img { max-width: 92vw; max-height: 80vh; border-radius: 18px; }
-        .overlay .cap { font-size: 15px; color: var(--kpc-muted); }
+        .overlay .cap { font-size: 15px; color: var(--_muted); }
 
         /* Hochformat (z. B. Fire HD 10 an der Wand): Video oben, Bedienung darunter */
         @media (orientation: portrait), (max-width: 700px) {
@@ -534,6 +573,24 @@ class KlingelPanelCard extends HTMLElement {
     this._updateClock();
     this._renderSnapshots();
     this._updateState();
+  }
+
+  _syncTheme() {
+    // Im Vollbild haengt die Karte direkt unter <body> und erbt das Theme der
+    // Ansicht nicht. Deshalb die kpc-*-Werte vom Karten-Element uebernehmen.
+    // Ein Theme-Wechsel greift erst nach dem Neuzeichnen der Ansicht,
+    // daher einen Frame spaeter nochmal.
+    const copy = () => {
+      if (!this._portal || !this.isConnected) return;
+      const cs = getComputedStyle(this);
+      for (const name of KPC_THEME_VARS) {
+        const v = cs.getPropertyValue(`--${name}`).trim();
+        if (v) this._portal.style.setProperty(`--${name}`, v);
+        else this._portal.style.removeProperty(`--${name}`);
+      }
+    };
+    copy();
+    requestAnimationFrame(copy);
   }
 
   _isFullscreen() {

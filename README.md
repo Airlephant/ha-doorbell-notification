@@ -1,156 +1,162 @@
-# Klingel-Panel für Home Assistant
+# Doorbell Panel for Home Assistant
 
-Türklingel-Lösung für Home Assistant mit Reolink-Klingel: Push-Nachricht mit Snapshot, Gegensprechen am Wandtablet, Sprachnachrichten an der Tür und automatische Rückkehr zum normalen Dashboard.
+**English** | [Deutsch](README.de.md)
 
-Das Paket besteht aus drei Teilen:
+Doorbell solution for Home Assistant with a Reolink doorbell: push notification with snapshot, two-way talk on a wall tablet, voice messages at the door and automatic return to the normal dashboard.
 
-| Datei | Zweck |
+The package consists of these parts:
+
+| File | Purpose |
 |---|---|
-| `blueprints/doorbell_notification_media.yaml` | Automation-Blueprint: Snapshot, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
-| `blueprints/klingel_ansicht_oeffnen.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen |
-| `dist/klingel-panel-card.js` | Lovelace-Karte `custom:klingel-panel-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
-| `examples/dashboard_klingel.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
+| `blueprints/doorbell_notification_media.yaml` | Automation blueprint: snapshot, push notification, tablet control, replies from the phone |
+| `blueprints/klingel_ansicht_oeffnen.yaml` | Script blueprint: open the doorbell view on the tablet manually |
+| `dist/klingel-panel-card.js` | Lovelace card `custom:klingel-panel-card`: live view with two-way talk, voice messages, light, history |
+| `examples/dashboard_klingel.yaml` | Example dashboard with a panel view for the card |
+| `examples/theme_klingel.yaml` | Example themes (dark and light) for the card colors |
 
-## Funktionen
+The card UI is in German.
+
+## Features
 
 **Blueprint**
-- Snapshot beim Klingeln, gespeichert unter `/media` (nur mit Anmeldung abrufbar, nicht im öffentlichen `www`-Ordner)
-- Push-Nachricht an ein oder mehrere Handys (Companion App) mit Snapshot
-- Buttons in der Nachricht: **Live** (Kamera-Popup oder eigene Ansicht), **eine feste Sprachnachricht**, **Antworten** (Freitext wird per TTS an der Tür vorgelesen)
-- Antwort-Buttons sind eine einstellbare Zeit aktiv (1–15 Minuten)
-- Optional: Wandtablet mit [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) wechselt beim Klingeln zur Klingel-Ansicht und nach einer Ruhezeit automatisch zurück
+- Snapshot when the bell rings, stored under `/media` (requires login, not in the public `www` folder)
+- Push notification with snapshot to one or more phones (Companion App)
+- Buttons in the notification: **Live** (camera popup or a custom view), **one fixed voice message**, **Reply** (free text is spoken at the door via TTS)
+- Reply buttons stay active for a configurable time (1–15 minutes)
+- After a reply, the notification is removed on all phones
+- Optional: a wall tablet running [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) switches to the doorbell view when the bell rings and returns automatically after a quiet period
 
-**Karte**
-- Live-Bild über go2rtc/WebRTC mit Zwei-Wege-Audio
-- Mikrofon und Ton schaltbar (Mikrofon standardmäßig aus, Umschalten ohne Neuverbindung)
-- Sprachnachrichten als Kacheln, gepflegt als Text-Helfer in der UI (per Label gesammelt)
-- Licht an der Haustür schalten, optional Türöffner (Doppeltipp zur Sicherheit)
-- Lautstärkeregler für den Klingel-Lautsprecher
-- Uhrzeit des letzten Klingelns und Verlauf der letzten Snapshots
-- Vollbild über HA-Header und Seitenleiste, Layout für Quer- und Hochformat
-- Optik im Stil moderner Glas-Dashboards (dunkler Verlauf, halbtransparente Kacheln)
+**Card**
+- Live view via go2rtc/WebRTC with two-way audio
+- Microphone and sound can be toggled (microphone off by default, toggling without reconnecting)
+- Voice messages as tiles, maintained as text helpers in the UI (collected by label)
+- Toggle the front door light, optional door opener (double tap for safety)
+- Volume slider for the doorbell speaker
+- Time of the last ring and history of the latest snapshots
+- Full screen over the HA header and sidebar, layout for landscape and portrait
+- Modern glass dashboard look (dark gradient, translucent tiles), colors adjustable via HA theme
 
-## Voraussetzungen
+## Requirements
 
-| Komponente | Wofür |
+| Component | Used for |
 |---|---|
-| Home Assistant 2024.x oder neuer | Blueprint-Syntax `triggers:`/`actions:`, Labels |
-| [Reolink-Integration](https://www.home-assistant.io/integrations/reolink/) | Klingel-Sensor und Kamera-Entität |
-| [go2rtc](https://github.com/AlexxIT/go2rtc) **ab v1.9.11** (empfohlen als Add-on) | Stream mit Rückkanal, `preload` für schnellen Start |
-| [WebRTC Camera](https://github.com/AlexxIT/WebRTC) (HACS) | stellt `custom:webrtc-camera` bereit, die die Karte intern nutzt |
-| [Reolink Talk](https://github.com/magicx78/reolink_talk) (HACS) | Sprachnachrichten über den Klingel-Lautsprecher |
-| Companion App | Push-Nachrichten |
-| Optional: [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) mit ESPHome-Anbindung | Wandtablet automatisch umschalten |
+| Home Assistant 2024.x or newer | Blueprint syntax `triggers:`/`actions:`, labels |
+| [Reolink integration](https://www.home-assistant.io/integrations/reolink/) | Doorbell sensor and camera entity |
+| [go2rtc](https://github.com/AlexxIT/go2rtc) **v1.9.11 or newer** (add-on recommended) | Stream with backchannel, `preload` for fast start |
+| [WebRTC Camera](https://github.com/AlexxIT/WebRTC) (HACS) | Provides `custom:webrtc-camera`, used internally by the card |
+| [Reolink Talk](https://github.com/magicx78/reolink_talk) (HACS) | Voice messages through the doorbell speaker |
+| Companion App | Push notifications |
+| Optional: [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) with ESPHome connection | Switch the wall tablet automatically |
 
-Getestet mit einer Reolink-Videotürklingel. Andere Klingeln funktionieren, wenn go2rtc für sie einen Audio-Rückkanal anbietet.
+Tested with a Reolink video doorbell. Other doorbells work if go2rtc offers an audio backchannel for them.
 
 ## Installation
 
-### 1. go2rtc einrichten
+### 1. Set up go2rtc
 
-Stream mit Rückkanal und Opus-Ton für WebRTC in `/config/go2rtc.yaml`:
+Stream with backchannel and Opus audio for WebRTC in `/config/go2rtc.yaml`:
 
 ```yaml
 api:
   listen: ":1984"
   username: "go2rtc"
-  password: "<langes-passwort>"
+  password: "<long-password>"
 
 rtsp:
   listen: "127.0.0.1:8554"
   username: "go2rtc"
-  password: "<anderes-passwort>"
+  password: "<another-password>"
 
 streams:
   haustuer:
-    - rtsp://<USER>:<PASSWORT>@<KLINGEL-IP>:554/h264Preview_01_sub
+    - rtsp://<USER>:<PASSWORD>@<DOORBELL-IP>:554/h264Preview_01_sub
     - ffmpeg:haustuer#audio=opus#audio=copy
 
 preload:
   haustuer: "video=h264&audio=opus"
 ```
 
-Prüfen, ob die Klingel einen Rückkanal hat: Stream in der go2rtc-Oberfläche starten, dann **info** öffnen. Bei der RTSP-Quelle muss eine Spur `audio, sendonly` (z. B. `PCMU/8000`) stehen.
+Check whether the doorbell has a backchannel: start the stream in the go2rtc UI, then open **info**. The RTSP source must list a track `audio, sendonly` (e.g. `PCMU/8000`).
 
-> **Hinweis Reolink:** Gegensprechen funktioniert bei Reolink nur mit einem Admin-Konto. Wenn möglich ein separates Admin-Konto nur für go2rtc anlegen.
+> **Note on Reolink:** Two-way talk on Reolink only works with an admin account. If possible, create a separate admin account just for go2rtc.
 
-> **Hinweis WebRTC-Integration und Add-on:** Die WebRTC-Integration startet eine eigene go2rtc-Kopie auf Port 1984, falls dort beim Start noch keine Instanz läuft. Für das Add-on: Integration deaktivieren, Add-on starten, Integration wieder aktivieren. Danach prüfen, dass die go2rtc-Oberfläche die Add-on-Version anzeigt.
+> **Note on WebRTC integration and add-on:** The WebRTC integration starts its own go2rtc copy on port 1984 if no instance is running there at startup. To use the add-on: disable the integration, start the add-on, enable the integration again. Then check that the go2rtc UI shows the add-on version.
 
-### 2. Karte installieren
+### 2. Install the card
 
-**Über HACS (empfohlen)**
+**Via HACS (recommended)**
 
-1. HACS → ⋮ → **Benutzerdefinierte Repositories**
-2. Repository `https://github.com/airlephant/doorbell_notification`, Typ **Dashboard**, hinzufügen.
-3. „Klingel Panel Card“ suchen und herunterladen. HACS legt die Ressource automatisch an.
-4. Browser bzw. Tablet neu laden.
+1. HACS → ⋮ → **Custom repositories**
+2. Add repository `https://github.com/airlephant/doorbell_notification`, type **Dashboard**.
+3. Search for "Klingel Panel Card" and download it. HACS adds the resource automatically.
+4. Reload the browser or tablet.
 
-Updates erscheinen danach in HACS. HACS funktioniert nur mit öffentlichen Repositories.
+Updates then show up in HACS. HACS only works with public repositories.
 
-**Manuell**
+**Manual**
 
-1. `dist/klingel-panel-card.js` nach `/config/www/` kopieren.
-2. **Einstellungen → Dashboards → ⋮ → Ressourcen → Hinzufügen**
-   URL `/local/klingel-panel-card.js?v=1`, Typ **JavaScript-Modul**.
-3. Nach jedem Update der Datei die Zahl hinter `?v=` erhöhen.
+1. Copy `dist/klingel-panel-card.js` to `/config/www/`.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**
+   URL `/local/klingel-panel-card.js?v=1`, type **JavaScript module**.
+3. Increase the number after `?v=` after every update of the file.
 
-### 3. Dashboard anlegen
+### 3. Create the dashboard
 
-1. **Einstellungen → Dashboards → Dashboard hinzufügen**, URL z. B. `dashboard-klingel`.
-2. Bearbeiten → ⋮ → **Raw-Konfigurationseditor**, Inhalt von `examples/dashboard_klingel.yaml` einfügen und anpassen.
+1. **Settings → Dashboards → Add dashboard**, URL e.g. `dashboard-klingel`.
+2. Edit → ⋮ → **Raw configuration editor**, paste the content of `examples/dashboard_klingel.yaml` and adjust it.
 
-Im Vollbildmodus verdeckt die Karte den HA-Header. Zum Bearbeiten die Ansicht mit `?edit=1` aufrufen, z. B. `/dashboard-klingel/live?edit=1`.
+In full screen mode the card covers the HA header. To edit, open the view with `?edit=1`, e.g. `/dashboard-klingel/live?edit=1`.
 
-### 4. Sprachnachrichten anlegen
+### 4. Create voice messages
 
-1. **Einstellungen → Helfer → Helfer erstellen → Text**
-   - Name = Beschriftung der Kachel (z. B. „Paket abstellen“)
-   - Symbol = Symbol der Kachel
-   - Max. Länge 255
-2. Wert des Helfers = gesprochener Text (z. B. „Bitte das Paket vor der Tür abstellen, danke!“).
-3. Dem Helfer das Label **Sprachnachricht** geben.
+1. **Settings → Helpers → Create helper → Text**
+   - Name = tile caption (e.g. "Paket abstellen")
+   - Icon = tile icon
+   - Max length 255
+2. Helper value = spoken text (e.g. "Bitte das Paket vor der Tür abstellen, danke!").
+3. Give the helper the label **Sprachnachricht** (or the label set in `message_label`).
 
-Die Karte zeigt automatisch alle Text-Helfer mit diesem Label, sortiert nach Namen.
+The card automatically shows all text helpers with this label, sorted by name.
 
-### 5. Blueprint importieren
+### 5. Import the blueprint
 
-[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
 
-Oder manuell nach `/config/blueprints/automation/klingel/` kopieren und unter **Einstellungen → Automationen → Blueprints** neu laden.
+Or copy it manually to `/config/blueprints/automation/klingel/` and reload under **Settings → Automations → Blueprints**.
 
-### 6. Klingel-Ansicht manuell öffnen (optional)
+### 6. Open the doorbell view manually (optional)
 
-[![Skript-Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
+[![Import script blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
 
-Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück geht es über `idle_return` der Karte (nach einigen Minuten ohne Berührung) oder den Zurück-Button. Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
+Creates a script that sends the tablet to the doorbell view immediately. Returning is handled by the card's `idle_return` (after a few minutes without touch) or the back button. The script can be placed as a tile on any dashboard, triggered by voice or used in automations.
 
-## Konfiguration
+## Configuration
 
-### Karte `custom:klingel-panel-card`
+### Card `custom:klingel-panel-card`
 
-| Option | Pflicht | Standard | Beschreibung |
+| Option | Required | Default | Description |
 |---|---|---|---|
-| `stream` | ja | – | go2rtc-Streamname |
-| `title` | | `Haustür` | Anzeige im Live-Badge |
-| `back_path` | | `/` | Pfad für „Zurück“ (z. B. das Haupt-Dashboard) |
-| `snapshot_folder` | | `doorbell` | Ordner relativ zu `/media`, wie im Blueprint |
-| `snapshot_count` | | `6` | Anzahl Bilder im Verlauf |
-| `light_entity` | | – | Licht an der Tür (Kachel wird sonst ausgeblendet) |
-| `door_entity` | | – | Türöffner: `lock.*`, `button.*`, `switch.*`, `script.*`, `input_boolean.*` |
-| `doorbell_entity` | | – | Klingel-Sensor, zeigt „Es klingelt“ |
-| `talk_player` | | – | `media_player` von Reolink Talk |
-| `tts_entity` | | `tts.home_assistant_cloud` | TTS-Entität |
-| `tts_language` | | – | Sprache für TTS, falls nötig |
-| `volume_entity` | | `talk_player` | Lautstärkeregler: `media_player.*`, `number.*` oder `input_number.*` |
-| `message_label` | | – | Label der Text-Helfer für Sprachnachrichten |
-| `messages` | | `[]` | Zusätzliche feste Nachrichten (`name`, `text` oder `entity`, `icon`, `duration`) |
-| `mic_default` | | `false` | Mikrofon beim Öffnen an |
-| `sound_default` | | `true` | Ton beim Öffnen an |
-| `fullscreen` | | `true` | Vollbild über Header und Seitenleiste |
-| `height` | | `100vh` | Höhe ohne Vollbild |
-| `idle_return` | | `0` | Minuten ohne Berührung, danach zurück zu `back_path` (0 = aus). Bei eingeschaltetem Mikrofon wird nicht zurückgesprungen. |
+| `stream` | yes | – | go2rtc stream name |
+| `title` | | `Haustür` | Shown in the live badge |
+| `back_path` | | `/` | Path for "Zurück" (e.g. the main dashboard) |
+| `snapshot_folder` | | `doorbell` | Folder relative to `/media`, same as in the blueprint |
+| `snapshot_count` | | `6` | Number of images in the history |
+| `light_entity` | | – | Door light (tile hidden otherwise) |
+| `door_entity` | | – | Door opener: `lock.*`, `button.*`, `switch.*`, `script.*`, `input_boolean.*` |
+| `doorbell_entity` | | – | Doorbell sensor, shows "Es klingelt" |
+| `talk_player` | | – | `media_player` from Reolink Talk |
+| `tts_entity` | | `tts.home_assistant_cloud` | TTS entity |
+| `tts_language` | | – | TTS language, if needed |
+| `volume_entity` | | `talk_player` | Volume slider: `media_player.*`, `number.*` or `input_number.*` |
+| `message_label` | | – | Label of the text helpers used as voice messages |
+| `messages` | | `[]` | Additional fixed messages (`name`, `text` or `entity`, `icon`, `duration`) |
+| `mic_default` | | `false` | Microphone on when opened |
+| `sound_default` | | `true` | Sound on when opened |
+| `fullscreen` | | `true` | Full screen over header and sidebar |
+| `height` | | `100vh` | Height without full screen |
+| `idle_return` | | `0` | Minutes without touch, then back to `back_path` (0 = off). No return while the microphone is on. |
 
-Beispiel:
+Example:
 
 ```yaml
 type: custom:klingel-panel-card
@@ -163,54 +169,83 @@ talk_player: media_player.reolink_talk_haustuer
 message_label: Sprachnachricht
 ```
 
+### Colors via theme
+
+All card colors are theme variables with defaults. Variables that are not set keep the default. Add them to any existing theme, or to a separate theme selected in the view under **Theme** or in the user profile. Example: `examples/theme_klingel.yaml`.
+
+| Variable | Default | Applies to |
+|---|---|---|
+| `kpc-text` | `#f2f4f5` | Text |
+| `kpc-text-muted` | `rgba(255,255,255,0.6)` | Secondary text, headings |
+| `kpc-tile-background` | `rgba(255,255,255,0.07)` | Tiles, side panel |
+| `kpc-tile-background-strong` | `rgba(255,255,255,0.11)` | Icon circles, counter |
+| `kpc-border-color` | `rgba(255,255,255,0.12)` | Borders |
+| `kpc-yellow` | `#f6c844` | Light on |
+| `kpc-green` | `#8fd3a7` | Microphone on, live dot, message playing |
+| `kpc-blue` | `#8fb3e0` | Sound on, volume slider |
+| `kpc-red` | `#f06262` | Ringing dot, door opener armed |
+| `kpc-on-accent` | `#1d2433` | Icon on colored circle, text of the armed door opener tile |
+| `kpc-on-red` | `#ffffff` | Icon on red circle |
+| `kpc-background` | dark gradient | Background (color or `linear-gradient(...)`) |
+| `kpc-video-background` | `#000000` | Background behind the video |
+| `kpc-badge-background` | `rgba(20,28,36,0.6)` | Live badge |
+| `kpc-armed-background` | `#f4f1ea` | Door opener tile after the first tap |
+| `kpc-overlay-background` | `rgba(10,14,20,0.85)` | Snapshot full view |
+| `kpc-font-family` | `"Outfit", …, system-ui` | Font |
+
+In full screen mode the card is placed outside the view. It still takes the values from the view's theme.
+
 ### Blueprint
 
-| Feld | Beschreibung |
+| Field | Description |
 |---|---|
-| Trigger entity | Klingel-Sensor (Wechsel `off` → `on`) |
-| Doorbell Cam | Kamera-Entität für den Snapshot |
-| Snapshot-Ordner unter /media | z. B. `doorbell` oder `<netzwerkspeicher>/doorbell` |
-| Geräte für Benachrichtigung | Handys mit Companion App |
-| Titel / Ziel Live-Button | Leer = Kamera-Popup; alternativ Pfad einer Dashboard-Ansicht |
-| Tablet-Navigation | Auswahl-Entität von Kiosk Satellite (optional) |
-| Klingel-Ansicht / Zurück-Ansicht | Optionen der Auswahl-Entität, exakt wie dort angezeigt |
-| Zurück nach | Minuten nach dem letzten Klingeln |
-| Reolink-Talk-Player | Leer = keine Sprach-Buttons in der Push-Nachricht |
-| Sprachausgabe (TTS) | TTS-Entität |
-| Nachricht fürs Handy | Text-Helfer für den festen Button in der Push-Nachricht |
-| Antwort möglich für | Minuten, in denen die Buttons am Handy wirken |
+| Trigger entity | Doorbell sensor (change `off` → `on`) |
+| Doorbell Cam | Camera entity for the snapshot |
+| Snapshot folder under /media | e.g. `doorbell` or `<network-storage>/doorbell` |
+| Devices for notification | Phones with Companion App |
+| Live button title / target | Empty = camera popup; alternatively the path of a dashboard view |
+| Tablet navigation | Select entity from Kiosk Satellite (optional) |
+| Doorbell view / return view | Options of the select entity, exactly as shown there |
+| Return after | Minutes after the last ring |
+| Reolink Talk player | Empty = no voice buttons in the push notification |
+| Speech output (TTS) | TTS entity |
+| Message for the phone | Text helper for the fixed button in the push notification |
+| Reply possible for | Minutes during which the phone buttons work. After a reply, the notification is removed on all selected phones. |
 
-Android zeigt höchstens drei Buttons pro Benachrichtigung: Live, eine feste Nachricht und Antworten.
+The blueprint input labels are in German.
 
-## Snapshots auf einem Netzwerkspeicher
+Android shows at most three buttons per notification: Live, one fixed message and Reply.
 
-Netzwerkspeicher unter **Einstellungen → System → Speicher** mit Verwendung **Medien** einbinden. Er liegt dann unter `/media/<name>`. Im Blueprint `<name>/doorbell` als Ordner eintragen. Falls HA nicht schreiben darf, den Pfad unter `allowlist_external_dirs` freigeben.
+## Snapshots on network storage
 
-## Fehlersuche
+Add the network storage under **Settings → System → Storage** with usage **Media**. It is then available under `/media/<name>`. Enter `<name>/doorbell` as folder in the blueprint. If HA is not allowed to write, add the path to `allowlist_external_dirs`.
 
-| Problem | Ursache / Lösung |
+## Troubleshooting
+
+| Problem | Cause / solution |
 |---|---|
-| Kein Mikrofon am Tablet | HA muss per HTTPS laufen oder Kiosk Satellite mit „Proxy für sicheren Kontext“. Mikrofon-Berechtigung der App prüfen. Wake-Word-Erkennung kann das Mikrofon belegen. |
-| Kein Ton in der Kiosk-Kameraansicht | Kiosk Satellite: „Play sound for a single camera“ einschalten |
-| Sprachnachricht abgehackt | Nicht gleichzeitig den go2rtc-Rückkanal nutzen. Die Karte entfernt die Mikrofonspur während Ansagen. Gegenprobe mit geschlossener Ansicht über `tts.speak`. |
-| Alte Kartenversion | HACS: Update installieren und neu laden. Manuell: Zahl hinter `?v=` erhöhen. Die Version steht unten in der Seitenleiste. |
-| go2rtc zeigt alte Version | Die eingebaute Kopie der WebRTC-Integration belegt Port 1984 (siehe Installation, Schritt 1) |
-| Keine Push-Nachricht | Ablaufverfolgung der Automation prüfen. Nach Blueprint-Updates die Automation einmal öffnen und speichern. |
-| Sprachnachrichten fehlen in der Karte | Label am Text-Helfer prüfen. Wenn das Frontend keine Labels liefert, braucht die Karte einen Admin-Benutzer. |
+| No microphone on the tablet | HA must run over HTTPS, or Kiosk Satellite with "Proxy for secure context". Check the app's microphone permission. Wake word detection can block the microphone. |
+| No sound in the Kiosk camera view | Kiosk Satellite: enable "Play sound for a single camera" |
+| Voice message choppy | Do not use the go2rtc backchannel at the same time. The card removes the microphone track during announcements. Cross-check with the view closed via `tts.speak`. |
+| Old card version | HACS: install the update and reload. Manual: increase the number after `?v=`. The version is shown at the bottom of the side panel. |
+| go2rtc shows an old version | The built-in copy of the WebRTC integration occupies port 1984 (see Installation, step 1) |
+| Theme colors not applied | Reload themes, select the theme in the view or profile, check card version 1.9.0 or newer. Put values in quotes. |
+| No push notification | Check the automation trace. After blueprint updates, open and save the automation once. |
+| Voice messages missing in the card | Check the label on the text helper. If the frontend does not provide labels, the card needs an admin user. |
 
-## Sicherheit
+## Security
 
-- Snapshots liegen unter `/media` und nicht in `/config/www`. Dateien in `www` sind ohne Anmeldung abrufbar.
-- go2rtc-API und RTSP mit Passwort absichern. Port 1984 nicht ins Internet freigeben.
-- Zugangsdaten der Klingel stehen im Klartext in `go2rtc.yaml`. Nicht ins Repository einchecken.
+- Snapshots are stored under `/media`, not in `/config/www`. Files in `www` are accessible without login.
+- Protect the go2rtc API and RTSP with a password. Do not expose port 1984 to the internet.
+- Doorbell credentials are stored in plain text in `go2rtc.yaml`. Do not commit it to the repository.
 
-## Danksagung
+## Credits
 
-- Blueprint basiert auf [Doorbell cam actionable notification with app launcher](https://community.home-assistant.io/t/doorbell-cam-actionable-notification-with-app-launcher/489144)
-- [go2rtc](https://github.com/AlexxIT/go2rtc) und [WebRTC Camera](https://github.com/AlexxIT/WebRTC) von AlexxIT
+- Blueprint based on [Doorbell cam actionable notification with app launcher](https://community.home-assistant.io/t/doorbell-cam-actionable-notification-with-app-launcher/489144)
+- [go2rtc](https://github.com/AlexxIT/go2rtc) and [WebRTC Camera](https://github.com/AlexxIT/WebRTC) by AlexxIT
 - [Reolink Talk](https://github.com/magicx78/reolink_talk)
 - [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite)
 
-## Lizenz
+## License
 
-MIT – siehe `LICENSE`.
+MIT – see `LICENSE`.

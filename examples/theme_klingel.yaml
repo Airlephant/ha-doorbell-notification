@@ -1,0 +1,49 @@
+# Example themes for klingel-panel-card
+#
+# Copy into your themes folder, e.g. /config/themes/klingel.yaml, with
+#   frontend:
+#     themes: !include_dir_merge_named themes
+# in configuration.yaml. Then reload themes (Developer tools -> Actions ->
+# frontend.reload_themes) and pick the theme in the view settings
+# ("Theme") or in your user profile.
+#
+# All variables are optional. Anything not set keeps the card default.
+# Variables also work in any existing theme, e.g. your HausPanel theme.
+
+# Card defaults, written out (dark glass look)
+klingel_dunkel:
+  kpc-text: "#f2f4f5"
+  kpc-text-muted: "rgba(255, 255, 255, 0.6)"
+  kpc-tile-background: "rgba(255, 255, 255, 0.07)"
+  kpc-tile-background-strong: "rgba(255, 255, 255, 0.11)"
+  kpc-border-color: "rgba(255, 255, 255, 0.12)"
+  kpc-yellow: "#f6c844"   # light on
+  kpc-green: "#8fd3a7"    # microphone on, live dot, message playing
+  kpc-blue: "#8fb3e0"     # sound on, volume slider
+  kpc-red: "#f06262"      # ringing dot, door opener armed
+  kpc-on-accent: "#1d2433"
+  kpc-on-red: "#ffffff"
+  kpc-background: "linear-gradient(160deg, #2d4b4f 0%, #24363f 45%, #1d2433 100%)"
+  kpc-video-background: "#000000"
+  kpc-badge-background: "rgba(20, 28, 36, 0.6)"
+  kpc-armed-background: "#f4f1ea"
+  kpc-overlay-background: "rgba(10, 14, 20, 0.85)"
+  kpc-font-family: '"Outfit", system-ui, sans-serif'
+
+# Light variant
+klingel_hell:
+  kpc-text: "#1d2433"
+  kpc-text-muted: "rgba(29, 36, 51, 0.6)"
+  kpc-tile-background: "rgba(255, 255, 255, 0.6)"
+  kpc-tile-background-strong: "rgba(255, 255, 255, 0.9)"
+  kpc-border-color: "rgba(29, 36, 51, 0.12)"
+  kpc-yellow: "#f6c844"
+  kpc-green: "#6cc48e"
+  kpc-blue: "#7aa7dc"
+  kpc-red: "#e5484d"
+  kpc-on-accent: "#1d2433"
+  kpc-on-red: "#ffffff"
+  kpc-background: "linear-gradient(160deg, #eef2f3 0%, #dfe6ea 50%, #d3dbe3 100%)"
+  kpc-badge-background: "rgba(255, 255, 255, 0.7)"
+  kpc-armed-background: "#fff1c7"
+  kpc-overlay-background: "rgba(238, 242, 243, 0.9)"
