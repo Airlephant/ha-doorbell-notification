@@ -14,6 +14,7 @@
  *   doorbell_entity:                         # optional: Klingel-Sensor fuer "Es klingelt"
  *   talk_player: media_player.reolink_talk_intercom_reolink   # Reolink Talk (HACS)
  *   tts_entity: tts.home_assistant_cloud
+ *   volume_entity:      # Lautstaerke: media_player.* oder number.* (Standard: talk_player)
  *   message_label: Sprachnachricht           # alle Text-Helfer (input_text) mit diesem Label
  *                                            # Name = Button, Symbol = Kachel, Wert = gesprochener Text
  *   messages:                                # optional zusaetzlich: feste Texte oder Skripte
@@ -29,7 +30,7 @@
  *   idle_return: 5      # Minuten ohne Beruehrung -> zurueck zu back_path (0 = aus)
  */
 
-const KPC_VERSION = "1.7.0";
+const KPC_VERSION = "1.8.1";
 
 function deepAll(root, pred, out = []) {
   if (!root) return out;
@@ -80,6 +81,7 @@ class KlingelPanelCard extends HTMLElement {
       talk_player: null,
       tts_entity: "tts.home_assistant_cloud",
       tts_language: null,
+      volume_entity: null,
       mic_default: false,
       sound_default: true,
       height: "100vh",
@@ -336,6 +338,17 @@ class KlingelPanelCard extends HTMLElement {
         .tile.armed .s { color: rgba(29, 36, 51, 0.7); }
         .tile.armed .ic { background: var(--kpc-red); color: #fff; }
         .tile.wide { grid-column: 1 / -1; }
+        .vol { cursor: default; }
+        .vol .tx { flex: 1; }
+        .vol .row { display: flex; align-items: center; gap: 10px; }
+        .vol input[type="range"] {
+          flex: 1;
+          min-width: 0;
+          height: 28px;
+          accent-color: var(--kpc-blue);
+          background: transparent;
+        }
+        .vol .pct { font-size: 12px; color: var(--kpc-muted); width: 38px; text-align: right; }
         .hidden { display: none !important; }
 
         .snaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -424,6 +437,16 @@ class KlingelPanelCard extends HTMLElement {
                 <span class="ic"><ha-icon id="lightIcon" icon="mdi:lightbulb-outline"></ha-icon></span>
                 <span class="tx"><div class="n">Licht</div><div class="s" id="lightS"></div></span>
               </button>
+              <div class="tile wide vol" id="vol">
+                <span class="ic"><ha-icon icon="mdi:bullhorn-outline"></ha-icon></span>
+                <span class="tx">
+                  <div class="n">Lautstärke Klingel</div>
+                  <div class="row">
+                    <input type="range" id="volR" min="0" max="100" step="1" />
+                    <span class="pct" id="volP"></span>
+                  </div>
+                </span>
+              </div>
               <button class="tile" id="door">
                 <span class="ic"><ha-icon icon="mdi:door-open"></ha-icon></span>
                 <span class="tx"><div class="n">Tür öffnen</div><div class="s" id="doorS">Antippen</div></span>
@@ -470,6 +493,9 @@ class KlingelPanelCard extends HTMLElement {
       light: $("light"),
       lightIcon: $("lightIcon"),
       lightS: $("lightS"),
+      vol: $("vol"),
+      volR: $("volR"),
+      volP: $("volP"),
       door: $("door"),
       doorS: $("doorS"),
       snaps: $("snaps"),
@@ -483,8 +509,24 @@ class KlingelPanelCard extends HTMLElement {
     this._el.sound.addEventListener("click", () => this._toggleSound());
     this._el.light.addEventListener("click", () => this._toggleLight());
     this._el.door.addEventListener("click", () => this._openDoor());
+    this._el.volR.addEventListener("input", () => {
+      this._volDragging = true;
+      this._el.volP.textContent = `${this._el.volR.value} %`;
+    });
+    this._el.volR.addEventListener("change", () => {
+      this._setVolume(Number(this._el.volR.value));
+      setTimeout(() => (this._volDragging = false), 1500);
+    });
     this._el.back.addEventListener("click", () => this._goBack());
-    this._sr.querySelector(".root").addEventListener("pointerdown", () => this._resetIdle(), { passive: true });
+    this._sr.querySelector(".root").addEventListener(
+      "pointerdown",
+      () => {
+        this._resetIdle();
+        // Erste Beruehrung schaltet den blockierten Ton frei
+        if (this._soundOn && this._soundBlocked) this._applySound();
+      },
+      { passive: true }
+    );
 
     this._renderMessages();
 
@@ -576,10 +618,39 @@ class KlingelPanelCard extends HTMLElement {
 
   _applySound() {
     if (!this._cam) return;
-    deepAll(this._cam, (el) => el.tagName === "VIDEO").forEach((v) => {
-      v.muted = !this._soundOn;
-      if (this._soundOn) v.play().catch(() => {});
-    });
+    const videos = deepAll(this._cam, (el) => el.tagName === "VIDEO");
+    for (const v of videos) {
+      if (!this._soundOn) {
+        v.muted = true;
+        continue;
+      }
+      v.muted = false;
+      const p = v.play();
+      if (p && p.catch) {
+        p.then(() => {
+          if (!v.muted && this._soundBlocked) {
+            this._soundBlocked = false;
+            this._updateState();
+          }
+        }).catch(() => {
+          // Browser verbietet Ton ohne Beruehrung: stumm weiterspielen,
+          // beim ersten Antippen wird der Ton eingeschaltet
+          v.muted = true;
+          v.play().catch(() => {});
+          this._soundBlocked = true;
+          this._updateState();
+        });
+      }
+      // Manche Browser pausieren statt zu werfen
+      setTimeout(() => {
+        if (this._soundOn && (v.paused || v.muted)) {
+          v.muted = true;
+          v.play().catch(() => {});
+          this._soundBlocked = true;
+          this._updateState();
+        }
+      }, 800);
+    }
   }
 
   _toggleSound() {
@@ -589,6 +660,46 @@ class KlingelPanelCard extends HTMLElement {
   }
 
   /* ---------- Aktionen ---------- */
+
+  _volumeEntity() {
+    return this._config.volume_entity || this._config.talk_player || null;
+  }
+
+  // Lautstaerke als Prozent 0..100 lesen
+  _readVolume() {
+    const e = this._volumeEntity();
+    const st = e && this._hass ? this._hass.states[e] : null;
+    if (!st) return null;
+    if (e.startsWith("media_player.")) {
+      const v = st.attributes.volume_level;
+      return typeof v === "number" ? Math.round(v * 100) : null;
+    }
+    const val = parseFloat(st.state);
+    if (isNaN(val)) return null;
+    const min = Number(st.attributes.min ?? 0);
+    const max = Number(st.attributes.max ?? 100);
+    return max > min ? Math.round(((val - min) / (max - min)) * 100) : null;
+  }
+
+  _setVolume(pct) {
+    const e = this._volumeEntity();
+    if (!e || !this._hass) return;
+    if (e.startsWith("media_player.")) {
+      this._hass.callService("media_player", "volume_set", { entity_id: e, volume_level: pct / 100 });
+    } else {
+      const st = this._hass.states[e];
+      const min = Number((st && st.attributes.min) ?? 0);
+      const max = Number((st && st.attributes.max) ?? 100);
+      const step = Number((st && st.attributes.step) ?? 1);
+      let v = min + ((max - min) * pct) / 100;
+      v = Math.round(v / step) * step;
+      const domain = e.split(".")[0];
+      this._hass.callService(domain === "input_number" ? "input_number" : "number", "set_value", {
+        entity_id: e,
+        value: v,
+      });
+    }
+  }
 
   _toggleLight() {
     const e = this._config.light_entity;
@@ -892,7 +1003,7 @@ class KlingelPanelCard extends HTMLElement {
     // Ton
     this._el.sound.className = "tile" + (this._soundOn ? " on-blue" : "");
     this._el.soundIcon.setAttribute("icon", this._soundOn ? "mdi:volume-high" : "mdi:volume-off");
-    this._el.soundS.textContent = this._soundOn ? "An" : "Aus";
+    this._el.soundS.textContent = !this._soundOn ? "Aus" : this._soundBlocked ? "Antippen für Ton" : "An";
 
     // Licht
     const ls = c.light_entity && h ? h.states[c.light_entity] : null;
@@ -905,6 +1016,19 @@ class KlingelPanelCard extends HTMLElement {
       this._el.lightS.textContent = on ? "An" + bri : ls.state === "unavailable" ? "Nicht verfügbar" : "Aus";
     } else if (c.light_entity) {
       this._el.lightS.textContent = "Entität fehlt";
+    }
+
+    // Lautstaerke
+    const ve = this._volumeEntity();
+    this._el.vol.classList.toggle("hidden", !ve);
+    if (ve && !this._volDragging) {
+      const pct = this._readVolume();
+      if (pct === null) {
+        this._el.volP.textContent = "–";
+      } else {
+        this._el.volR.value = pct;
+        this._el.volP.textContent = `${pct} %`;
+      }
     }
 
     // Tuer
