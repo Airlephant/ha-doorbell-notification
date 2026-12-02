@@ -4,7 +4,7 @@ blueprint:
     Skript, das das Wandtablet (Kiosk Satellite) sofort zur Klingel-Ansicht schickt.
     Die Rückkehr übernimmt die Karte (Option idle_return) oder der Zurück-Button.
   domain: script
-  source_url: https://github.com/airlephant/doorbell_notification/blob/main/blueprints/klingel_ansicht_oeffnen.yaml
+  source_url: https://github.com/Airlephant/doorbell-notification/blob/main/blueprints/klingel_ansicht_oeffnen.yaml
   input:
     tablet_select:
       name: Tablet-Navigation (Kiosk Satellite)

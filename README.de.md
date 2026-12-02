@@ -85,7 +85,7 @@ Prüfen, ob die Klingel einen Rückkanal hat: Stream in der go2rtc-Oberfläche s
 **Über HACS (empfohlen)**
 
 1. HACS → ⋮ → **Benutzerdefinierte Repositories**
-2. Repository `https://github.com/airlephant/doorbell_notification`, Typ **Dashboard**, hinzufügen.
+2. Repository `https://github.com/Airlephant/doorbell-notification`, Typ **Dashboard**, hinzufügen.
 3. „Klingel Panel Card“ suchen und herunterladen. HACS legt die Ressource automatisch an.
 4. Browser bzw. Tablet neu laden.
 
@@ -118,13 +118,13 @@ Die Karte zeigt automatisch alle Text-Helfer mit diesem Label, sortiert nach Nam
 
 ### 5. Blueprint importieren
 
-[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
 
 Oder manuell nach `/config/blueprints/automation/klingel/` kopieren und unter **Einstellungen → Automationen → Blueprints** neu laden.
 
 ### 6. Klingel-Ansicht manuell öffnen (optional)
 
-[![Skript-Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
+[![Skript-Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
 
 Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück geht es über `idle_return` der Karte (nach einigen Minuten ohne Berührung) oder den Zurück-Button. Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
 

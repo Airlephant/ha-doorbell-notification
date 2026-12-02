@@ -87,7 +87,7 @@ Check whether the doorbell has a backchannel: start the stream in the go2rtc UI,
 **Via HACS (recommended)**
 
 1. HACS → ⋮ → **Custom repositories**
-2. Add repository `https://github.com/airlephant/doorbell_notification`, type **Dashboard**.
+2. Add repository `https://github.com/Airlephant/doorbell-notification`, type **Dashboard**.
 3. Search for "Klingel Panel Card" and download it. HACS adds the resource automatically.
 4. Reload the browser or tablet.
 
@@ -120,13 +120,13 @@ The card automatically shows all text helpers with this label, sorted by name.
 
 ### 5. Import the blueprint
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell_notification_media.yaml)
 
 Or copy it manually to `/config/blueprints/automation/klingel/` and reload under **Settings → Automations → Blueprints**.
 
 ### 6. Open the doorbell view manually (optional)
 
-[![Import script blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fairlephant%2Fdoorbell_notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
+[![Import script blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fklingel_ansicht_oeffnen.yaml)
 
 Creates a script that sends the tablet to the doorbell view immediately. Returning is handled by the card's `idle_return` (after a few minutes without touch) or the back button. The script can be placed as a tile on any dashboard, triggered by voice or used in automations.
 
