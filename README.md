@@ -8,11 +8,11 @@ The package consists of these parts:
 
 | File | Purpose |
 |---|---|
-| `blueprints/doorbell-notification.yaml` | Automation blueprint: snapshot, push notification, tablet control, replies from the phone |
-| `blueprints/doorbell-notification-open-view.yaml` | Script blueprint: open the doorbell view on the tablet manually |
-| `dist/doorbell-notification.js` | Lovelace card `custom:doorbell-notification-card`: live view with two-way talk, voice messages, light, history |
-| `examples/doorbell-notification-dashboard.yaml` | Example dashboard with a panel view for the card |
-| `examples/doorbell-notification-theme.yaml` | Example themes (dark and light) for the card colors |
+| `blueprints/ha-doorbell-notification.yaml` | Automation blueprint: snapshot, push notification, tablet control, replies from the phone |
+| `blueprints/ha-doorbell-notification-open-view.yaml` | Script blueprint: open the doorbell view on the tablet manually |
+| `dist/ha-doorbell-notification.js` | Lovelace card `custom:ha-doorbell-notification-card`: live view with two-way talk, voice messages, light, history |
+| `examples/ha-doorbell-notification-dashboard.yaml` | Example dashboard with a panel view for the card |
+| `examples/ha-doorbell-notification-theme.yaml` | Example themes (dark and light) for the card colors |
 
 The card UI is in German.
 
@@ -87,7 +87,7 @@ Check whether the doorbell has a backchannel: start the stream in the go2rtc UI,
 **Via HACS (recommended)**
 
 1. HACS → ⋮ → **Custom repositories**
-2. Add repository `https://github.com/Airlephant/doorbell-notification`, type **Dashboard**.
+2. Add repository `https://github.com/Airlephant/ha-doorbell-notification`, type **Dashboard**.
 3. Search for "Doorbell Notification" and download it. HACS adds the resource automatically.
 4. Reload the browser or tablet.
 
@@ -95,15 +95,15 @@ Updates then show up in HACS. HACS only works with public repositories.
 
 **Manual**
 
-1. Copy `dist/doorbell-notification.js` to `/config/www/`.
+1. Copy `dist/ha-doorbell-notification.js` to `/config/www/`.
 2. **Settings → Dashboards → ⋮ → Resources → Add resource**
-   URL `/local/doorbell-notification.js?v=1`, type **JavaScript module**.
+   URL `/local/ha-doorbell-notification.js?v=1`, type **JavaScript module**.
 3. Increase the number after `?v=` after every update of the file.
 
 ### 3. Create the dashboard
 
 1. **Settings → Dashboards → Add dashboard**, URL e.g. `doorbell-notification`.
-2. Edit → ⋮ → **Raw configuration editor**, paste the content of `examples/doorbell-notification-dashboard.yaml` and adjust it.
+2. Edit → ⋮ → **Raw configuration editor**, paste the content of `examples/ha-doorbell-notification-dashboard.yaml` and adjust it.
 
 In full screen mode the card covers the HA header. To edit, open the view with `?edit=1`, e.g. `/doorbell-notification/live?edit=1`.
 
@@ -120,21 +120,21 @@ The card automatically shows all text helpers with this label, sorted by name.
 
 ### 5. Import the blueprint
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell-notification.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fha-doorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fha-doorbell-notification.yaml)
 
-Or copy it manually to `/config/blueprints/automation/doorbell-notification/` and reload under **Settings → Automations → Blueprints**.
+Or copy it manually to `/config/blueprints/automation/ha-doorbell-notification/` and reload under **Settings → Automations → Blueprints**.
 
 ### 6. Open the doorbell view manually (optional)
 
-[![Import script blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fdoorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fdoorbell-notification-open-view.yaml)
+[![Import script blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAirlephant%2Fha-doorbell-notification%2Fblob%2Fmain%2Fblueprints%2Fha-doorbell-notification-open-view.yaml)
 
-Manual: copy to `/config/blueprints/script/doorbell-notification/`.
+Manual: copy to `/config/blueprints/script/ha-doorbell-notification/`.
 
 Creates a script that sends the tablet to the doorbell view immediately. Returning is handled by the card's `idle_return` (after a few minutes without touch) or the back button. The script can be placed as a tile on any dashboard, triggered by voice or used in automations.
 
 ## Configuration
 
-### Card `custom:doorbell-notification-card`
+### Card `custom:ha-doorbell-notification-card`
 
 | Option | Required | Default | Description |
 |---|---|---|---|
@@ -161,7 +161,7 @@ Creates a script that sends the tablet to the doorbell view immediately. Returni
 Example:
 
 ```yaml
-type: custom:doorbell-notification-card
+type: custom:ha-doorbell-notification-card
 stream: haustuer
 title: Haustür
 back_path: /lovelace/0
@@ -173,7 +173,7 @@ message_label: Sprachnachricht
 
 ### Colors via theme
 
-All card colors are theme variables with defaults. Variables that are not set keep the default. Add them to any existing theme, or to a separate theme selected in the view under **Theme** or in the user profile. Example: `examples/doorbell-notification-theme.yaml`.
+All card colors are theme variables with defaults. Variables that are not set keep the default. Add them to any existing theme, or to a separate theme selected in the view under **Theme** or in the user profile. Example: `examples/ha-doorbell-notification-theme.yaml`.
 
 | Variable | Default | Applies to |
 |---|---|---|
@@ -218,20 +218,20 @@ The blueprint input labels are in German.
 
 Android shows at most three buttons per notification: Live, one fixed message and Reply.
 
-## Upgrading from klingel-panel-card (before 1.10.0)
+## Upgrading from older versions (before 1.11.0)
 
-Files and names were renamed to match the repository. Old installations keep working until you switch, but the following steps are manual:
+Files and names were renamed to match the repository (1.10.0: `doorbell-notification`, from 1.11.0: `ha-doorbell-notification`). Old installations keep working until you switch, but the following steps are manual:
 
 | Old | New |
 |---|---|
-| `klingel-panel-card.js` | `doorbell-notification.js` (add the new resource, delete the old one) |
-| `custom:klingel-panel-card` | `custom:doorbell-notification-card` (the old type still works as an alias) |
-| `blueprints/automation/klingel/doorbell_notification_media.yaml` | `blueprints/automation/doorbell-notification/doorbell-notification.yaml` |
-| `klingel_ansicht_oeffnen.yaml` | `doorbell-notification-open-view.yaml` |
+| `klingel-panel-card.js`, `doorbell-notification.js` | `ha-doorbell-notification.js` (add the new resource, delete the old one; HACS: remove and download again) |
+| `custom:klingel-panel-card`, `custom:doorbell-notification-card` | `custom:ha-doorbell-notification-card` (the old types still work as aliases) |
+| `automation/klingel/doorbell_notification_media.yaml`, `automation/doorbell-notification/doorbell-notification.yaml` | `automation/ha-doorbell-notification/ha-doorbell-notification.yaml` |
+| `klingel_ansicht_oeffnen.yaml`, `doorbell-notification-open-view.yaml` | `script/ha-doorbell-notification/ha-doorbell-notification-open-view.yaml` |
 | Dashboard URL `dashboard-klingel` | `doorbell-notification` |
 | Themes `klingel_dunkel` / `klingel_hell` | `doorbell-notification-dark` / `doorbell-notification-light` |
 
-Automations and scripts created from a blueprint store its path. Change `use_blueprint: path:` in `automations.yaml` / `scripts.yaml` or create them again. After changing the dashboard URL, update the blueprint inputs "Klingel-Ansicht" and the live button target as well as the Kiosk Satellite option.
+Automations and scripts created from a blueprint store its path (relative to `/config/blueprints/automation/` or `/config/blueprints/script/`). Change `use_blueprint: path:` in `automations.yaml` / `scripts.yaml` or create them again. After changing the dashboard URL, update the blueprint inputs "Klingel-Ansicht" and the live button target as well as the Kiosk Satellite option.
 
 ## Snapshots on network storage
 

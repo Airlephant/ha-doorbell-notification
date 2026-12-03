@@ -1,0 +1,26 @@
+# Dashboard mit URL "doorbell-notification" -> Bearbeiten -> drei Punkte -> Raw-Konfigurationseditor
+# und diesen Inhalt komplett einfuegen.
+# Vorher die Karte installieren (HACS oder manuell, siehe README).
+title: Klingel
+views:
+  - title: Live
+    path: live
+    type: panel
+    # theme: doorbell-notification-light   # optional, siehe examples/ha-doorbell-notification-theme.yaml
+    cards:
+      - type: custom:ha-doorbell-notification-card
+        stream: camera.reolink_intercom_2wege
+        title: Haustür
+        back_path: /HAUSPANEL-PFAD-HIER-EINTRAGEN
+        snapshot_folder: doorbell        # wie im Blueprint-Feld "Snapshot-Ordner"
+        snapshot_count: 6
+        light_entity: light.licht_haustur
+        # door_entity: lock.haustuer     # sobald es einen Tueroeffner gibt
+        # doorbell_entity: binary_sensor.KLINGEL   # zeigt "Es klingelt"
+        talk_player: media_player.reolink_talk_intercom_reolink
+        tts_entity: tts.home_assistant_cloud
+        message_label: Sprachnachricht   # Label der Text-Helfer
+        idle_return: 5                   # Minuten ohne Beruehrung -> zurueck (0 = aus)
+        mic_default: false
+        sound_default: true
+        height: 100vh

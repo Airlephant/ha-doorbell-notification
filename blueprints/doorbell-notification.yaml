@@ -131,7 +131,7 @@ blueprint:
           step: 1
           unit_of_measurement: min
           mode: slider
-  source_url: https://github.com/Airlephant/doorbell-notification/blob/main/blueprints/doorbell-notification.yaml
+  source_url: https://github.com/Airlephant/ha-doorbell-notification/blob/main/blueprints/doorbell-notification.yaml
 
 mode: parallel
 max: 10

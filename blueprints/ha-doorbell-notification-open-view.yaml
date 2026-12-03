@@ -1,0 +1,31 @@
+blueprint:
+  name: Doorbell Notification – Ansicht öffnen
+  description: >
+    Skript, das das Wandtablet (Kiosk Satellite) sofort zur Klingel-Ansicht schickt.
+    Die Rückkehr übernimmt die Karte (Option idle_return) oder der Zurück-Button.
+  domain: script
+  source_url: https://github.com/Airlephant/ha-doorbell-notification/blob/main/blueprints/ha-doorbell-notification-open-view.yaml
+  input:
+    tablet_select:
+      name: Tablet-Navigation (Kiosk Satellite)
+      description: Auswahl-Entität des Tablets, mit der HA zu einer Dashboard-Ansicht navigiert.
+      selector:
+        entity:
+          domain: select
+          multiple: false
+    doorbell_view:
+      name: Klingel-Ansicht
+      description: Option der Auswahl-Entität, exakt wie dort angezeigt, z. B. doorbell-notification/live
+      selector:
+        text:
+
+mode: single
+icon: mdi:doorbell-video
+
+sequence:
+  - alias: Tablet zur Klingel-Ansicht
+    action: select.select_option
+    target:
+      entity_id: !input tablet_select
+    data:
+      option: !input doorbell_view

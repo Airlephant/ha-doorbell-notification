@@ -1,7 +1,7 @@
 /*
  * doorbell-notification-card – Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil
  * Benoetigt: WebRTC Camera (HACS) fuer custom:webrtc-camera
- * Repo: https://github.com/Airlephant/doorbell-notification
+ * Repo: https://github.com/Airlephant/ha-doorbell-notification
  * Alter Typ custom:klingel-panel-card funktioniert weiter (Alias).
  *
  * Konfiguration (Beispiel):

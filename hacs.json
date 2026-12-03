@@ -1,5 +1,5 @@
 {
   "name": "Doorbell Notification",
-  "filename": "doorbell-notification.js",
+  "filename": "ha-doorbell-notification.js",
   "render_readme": true
 }
