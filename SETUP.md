@@ -75,6 +75,15 @@ Updates then show up in HACS. HACS only works with public repositories.
 
 In full screen mode the card covers the HA header. To edit, open the view with `?edit=1`, e.g. `/doorbell-notification/live?edit=1`.
 
+The example contains two views with the same card:
+
+| View | For | `back_path` |
+|---|---|---|
+| `live` | Wall tablet (blueprint input "Klingel-Ansicht") | Main dashboard of the tablet |
+| `mobil` | Phone (blueprint input "Ziel Live-Button" = `/doorbell-notification/mobil`) | Phone view |
+
+This way "Zurück" on the phone does not lead to the tablet dashboard. The address bar shows the path of a view while it is open. If you only use one of them, delete the other view.
+
 ### 4. Create voice messages
 
 1. **Settings → Helpers → Create helper → Text**

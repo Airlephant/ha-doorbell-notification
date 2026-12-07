@@ -1,6 +1,12 @@
 # Dashboard mit URL "doorbell-notification" -> Bearbeiten -> drei Punkte -> Raw-Konfigurationseditor
 # und diesen Inhalt komplett einfuegen.
-# Vorher die Karte installieren (HACS oder manuell, siehe README).
+# Vorher die Karte installieren (HACS oder manuell, siehe SETUP).
+#
+# Zwei Ansichten mit derselben Karte, nur mit anderem Zurueck-Pfad:
+#   live  -> Wandtablet, zurueck zum Haupt-Dashboard
+#   mobil -> Handy (Live-Button der Push-Nachricht), zurueck zur Handy-Ansicht
+# Den Pfad einer Ansicht findest du in der Adresszeile, wenn sie geoeffnet ist,
+# z. B. /hauspanel/0 -> back_path: /hauspanel/0
 title: Klingel
 views:
   - title: Live
@@ -21,6 +27,27 @@ views:
         tts_entity: tts.home_assistant_cloud
         message_label: Sprachnachricht   # Label der Text-Helfer
         idle_return: 5                   # Minuten ohne Beruehrung -> zurueck (0 = aus)
+        mic_default: false
+        sound_default: true
+        height: 100vh
+
+  # Handy: im Blueprint "Ziel Live-Button" = /doorbell-notification/mobil
+  - title: Mobil
+    path: mobil
+    type: panel
+    subview: true                        # kein eigener Tab
+    cards:
+      - type: custom:ha-doorbell-notification-card
+        stream: camera.reolink_intercom_2wege
+        title: Haustür
+        back_path: /MOBIL-PFAD-HIER-EINTRAGEN
+        snapshot_folder: doorbell
+        snapshot_count: 6
+        light_entity: light.licht_haustur
+        talk_player: media_player.reolink_talk_intercom_reolink
+        tts_entity: tts.home_assistant_cloud
+        message_label: Sprachnachricht
+        idle_return: 0                   # am Handy kein automatisches Zurueck
         mic_default: false
         sound_default: true
         height: 100vh

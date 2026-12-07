@@ -75,6 +75,15 @@ Updates erscheinen danach in HACS. HACS funktioniert nur mit öffentlichen Repos
 
 Im Vollbildmodus verdeckt die Karte den HA-Header. Zum Bearbeiten die Ansicht mit `?edit=1` aufrufen, z. B. `/doorbell-notification/live?edit=1`.
 
+Das Beispiel enthält zwei Ansichten mit derselben Karte:
+
+| Ansicht | Für | `back_path` |
+|---|---|---|
+| `live` | Wandtablet (Blueprint-Feld „Klingel-Ansicht“) | Haupt-Dashboard des Tablets |
+| `mobil` | Handy (Blueprint-Feld „Ziel Live-Button“ = `/doorbell-notification/mobil`) | Handy-Ansicht |
+
+So führt „Zurück“ am Handy nicht zum Tablet-Dashboard. Den Pfad einer Ansicht zeigt die Adresszeile, wenn sie geöffnet ist. Wer nur eins von beiden nutzt, löscht die andere Ansicht.
+
 ### 4. Sprachnachrichten anlegen
 
 1. **Einstellungen → Helfer → Helfer erstellen → Text**
