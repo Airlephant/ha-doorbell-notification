@@ -121,18 +121,3 @@ All theme variables: [README.md → Colors via theme](README.md#colors-via-theme
 ## Snapshots on network storage
 
 Add the network storage under **Settings → System → Storage** with usage **Media**. It is then available under `/media/<name>`. Enter `<name>/doorbell` as folder in the blueprint. If HA is not allowed to write, add the path to `allowlist_external_dirs`.
-
-## Upgrading from older versions (before 1.11.0)
-
-Files and names were renamed to match the repository (1.10.0: `doorbell-notification`, from 1.11.0: `ha-doorbell-notification`). Old installations keep working until you switch, but the following steps are manual:
-
-| Old | New |
-|---|---|
-| `klingel-panel-card.js`, `doorbell-notification.js` | `ha-doorbell-notification.js` (add the new resource, delete the old one; HACS: remove and download again) |
-| `custom:klingel-panel-card`, `custom:doorbell-notification-card` | `custom:ha-doorbell-notification-card` (the old types still work as aliases) |
-| `automation/klingel/doorbell_notification_media.yaml`, `automation/doorbell-notification/doorbell-notification.yaml` | `automation/ha-doorbell-notification/ha-doorbell-notification.yaml` |
-| `klingel_ansicht_oeffnen.yaml`, `doorbell-notification-open-view.yaml` | `script/ha-doorbell-notification/ha-doorbell-notification-open-view.yaml` |
-| Dashboard URL `dashboard-klingel` | `doorbell-notification` |
-| Themes `klingel_dunkel` / `klingel_hell` | `doorbell-notification-dark` / `doorbell-notification-light` |
-
-Automations and scripts created from a blueprint store its path (relative to `/config/blueprints/automation/` or `/config/blueprints/script/`). Change `use_blueprint: path:` in `automations.yaml` / `scripts.yaml` or create them again. After changing the dashboard URL, update the blueprint inputs "Klingel-Ansicht" and the live button target as well as the Kiosk Satellite option.

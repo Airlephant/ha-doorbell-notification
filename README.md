@@ -40,7 +40,7 @@ The card UI is in German.
 
 Step-by-step guide: **[SETUP.md](SETUP.md)**
 
-Short version: set up go2rtc with backchannel, install the card via HACS, create the dashboard, create voice messages as text helpers, import the blueprint. Requirements, network storage for snapshots and upgrading from older versions are covered there as well.
+Short version: set up go2rtc with backchannel, install the card via HACS, create the dashboard, create voice messages as text helpers, import the blueprint. Requirements and network storage for snapshots are covered there as well.
 
 ## Configuration
 

@@ -38,7 +38,7 @@ Das Paket besteht aus diesen Teilen:
 
 Anleitung Schritt für Schritt: **[SETUP.de.md](SETUP.de.md)**
 
-Kurzfassung: go2rtc mit Rückkanal einrichten, Karte über HACS installieren, Dashboard anlegen, Sprachnachrichten als Text-Helfer anlegen, Blueprint importieren. Voraussetzungen, Netzwerkspeicher für Snapshots und der Umstieg von älteren Versionen stehen ebenfalls dort.
+Kurzfassung: go2rtc mit Rückkanal einrichten, Karte über HACS installieren, Dashboard anlegen, Sprachnachrichten als Text-Helfer anlegen, Blueprint importieren. Voraussetzungen und Netzwerkspeicher für Snapshots stehen ebenfalls dort.
 
 ## Konfiguration
 

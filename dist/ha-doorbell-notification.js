@@ -2,8 +2,6 @@
  * ha-doorbell-notification-card – Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil
  * Benoetigt: WebRTC Camera (HACS) fuer custom:webrtc-camera
  * Repo: https://github.com/Airlephant/ha-doorbell-notification
- * Alte Typen custom:klingel-panel-card und custom:doorbell-notification-card
- * funktionieren weiter (Alias).
  *
  * Konfiguration (Beispiel):
  *   type: custom:ha-doorbell-notification-card
@@ -36,7 +34,7 @@
  * Beispiel in examples/ha-doorbell-notification-theme.yaml
  */
 
-const KPC_VERSION = "1.11.0";
+const KPC_VERSION = "1.11.1";
 
 // Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
 const KPC_THEME_VARS = [
@@ -1104,15 +1102,6 @@ class KlingelPanelCard extends HTMLElement {
     this._el.badge.className = "badge " + (ringing ? "ringing" : "live");
     this._el.badgeText.textContent = ringing ? "Es klingelt" : `${c.title} · Live`;
   }
-}
-
-// Alte Kartentypen bleiben als Alias, damit bestehende Dashboards weiterlaufen.
-// Jeder Name braucht eine eigene Klasse.
-if (!customElements.get("klingel-panel-card")) {
-  customElements.define("klingel-panel-card", class extends KlingelPanelCard {});
-}
-if (!customElements.get("doorbell-notification-card")) {
-  customElements.define("doorbell-notification-card", class extends KlingelPanelCard {});
 }
 
 if (!customElements.get("ha-doorbell-notification-card")) {
