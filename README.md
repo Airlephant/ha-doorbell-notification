@@ -50,7 +50,7 @@ Short version: set up go2rtc with backchannel, install the card via HACS, create
 |---|---|---|---|
 | `stream` | yes | – | go2rtc stream name |
 | `title` | | `Haustür` | Shown in the live badge |
-| `back_path` | | `/` | Path for "Zurück" (e.g. the main dashboard) |
+| `back_path` | | `/` | Target of the close button (X, top right), e.g. the main dashboard |
 | `snapshot_folder` | | `doorbell` | Folder relative to `/media`, same as in the blueprint |
 | `snapshot_count` | | `6` | Number of images in the history |
 | `light_entity` | | – | Door light (tile hidden otherwise) |

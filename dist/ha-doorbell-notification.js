@@ -7,7 +7,7 @@
  *   type: custom:ha-doorbell-notification-card
  *   stream: camera.reolink_intercom_2wege   # go2rtc-Streamname (Pflicht)
  *   title: Haustür
- *   back_path: /lovelace/0                   # Ziel fuer "Zurueck"
+ *   back_path: /lovelace/0                   # Ziel des Schliessen-Buttons (X)
  *   snapshot_folder: unraid/doorbell         # wie im Blueprint (relativ zu /media)
  *   snapshot_count: 6
  *   light_entity: light.licht_haustur
@@ -34,7 +34,7 @@
  * Beispiel in examples/ha-doorbell-notification-theme.yaml
  */
 
-const KPC_VERSION = "1.11.3";
+const KPC_VERSION = "1.12.0";
 
 // Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
 const KPC_THEME_VARS = [
@@ -233,6 +233,7 @@ class KlingelPanelCard extends HTMLElement {
         }
         * { box-sizing: border-box; }
         .root {
+          position: relative;
           height: ${c.height};
           width: 100%;
           max-width: 100%;
@@ -285,6 +286,28 @@ class KlingelPanelCard extends HTMLElement {
           font-size: 14px;
           font-weight: 600;
         }
+        .close {
+          position: absolute;
+          top: 26px;
+          right: 26px;
+          z-index: 3;
+          width: 44px;
+          height: 44px;
+          padding: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          background: var(--_badge-bg);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          border: 1px solid var(--_border);
+          color: var(--_text);
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .close:active { transform: scale(0.94); }
+        .close ha-icon { --mdc-icon-size: 24px; }
         .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--_red); }
         .badge.ringing .dot { animation: pulse 1s infinite; }
         .badge.live .dot { background: var(--_green); }
@@ -413,7 +436,7 @@ class KlingelPanelCard extends HTMLElement {
         .empty { font-size: 13px; color: var(--_muted); }
 
         .spacer { flex: 1; }
-        .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
+        .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; padding-right: 48px; }
         .ver { font-size: 10px; color: var(--_muted); text-align: right; opacity: 0.6; }
 
         .overlay {
@@ -439,7 +462,7 @@ class KlingelPanelCard extends HTMLElement {
           .root { flex-direction: column; }
           .video { flex: 0 0 auto; height: 42%; min-height: 0; }
           .side { width: auto; flex: 1 1 auto; min-height: 0; }
-          .head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 16px; }
+          .head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 16px; padding-right: 0; }
           .snaps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
         }
         /* Handy: 6 Bilder nebeneinander sind zu klein, daher 3 pro Reihe */
@@ -449,6 +472,7 @@ class KlingelPanelCard extends HTMLElement {
       </style>
 
       <div class="root${this._isFullscreen() ? " fs" : ""}">
+        <button class="close" id="back" title="Schließen" aria-label="Schließen"><ha-icon icon="mdi:close"></ha-icon></button>
         <div class="video">
           <div class="cam"></div>
           <div class="badge live" id="badge"><span class="dot"></span><span id="badgeText">${c.title} · Live</span></div>
@@ -509,11 +533,6 @@ class KlingelPanelCard extends HTMLElement {
           </div>
 
           <div class="spacer"></div>
-
-          <button class="tile wide" id="back">
-            <span class="ic"><ha-icon icon="mdi:arrow-left"></ha-icon></span>
-            <span class="tx"><div class="n">Zurück</div></span>
-          </button>
           <div class="ver">ha-doorbell-notification ${KPC_VERSION}</div>
         </div>
       </div>

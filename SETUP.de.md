@@ -82,7 +82,7 @@ Das Beispiel enthält zwei Ansichten mit derselben Karte:
 | `live` | Wandtablet (Blueprint-Feld „Klingel-Ansicht“) | Haupt-Dashboard des Tablets |
 | `mobil` | Handy (Blueprint-Feld „Ziel Live-Button“ = `/doorbell-notification/mobil`) | Handy-Ansicht |
 
-So führt „Zurück“ am Handy nicht zum Tablet-Dashboard. Den Pfad einer Ansicht zeigt die Adresszeile, wenn sie geöffnet ist. Wer nur eins von beiden nutzt, löscht die andere Ansicht.
+So führt der Schließen-Button (X) am Handy nicht zum Tablet-Dashboard. Den Pfad einer Ansicht zeigt die Adresszeile, wenn sie geöffnet ist. Wer nur eins von beiden nutzt, löscht die andere Ansicht.
 
 ### 4. Sprachnachrichten anlegen
 
@@ -107,7 +107,7 @@ Oder manuell nach `/config/blueprints/automation/ha-doorbell-notification/` kopi
 
 Manuell: nach `/config/blueprints/script/ha-doorbell-notification/` kopieren.
 
-Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück geht es über `idle_return` der Karte (nach einigen Minuten ohne Berührung) oder den Zurück-Button. Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
+Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück geht es über `idle_return` der Karte (nach einigen Minuten ohne Berührung) oder den Schließen-Button (X). Das Skript lässt sich als Kachel in jedes Dashboard legen, per Sprachbefehl auslösen oder in Automationen verwenden.
 
 ### 7. Theme (optional)
 

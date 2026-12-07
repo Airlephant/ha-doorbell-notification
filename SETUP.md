@@ -82,7 +82,7 @@ The example contains two views with the same card:
 | `live` | Wall tablet (blueprint input "Klingel-Ansicht") | Main dashboard of the tablet |
 | `mobil` | Phone (blueprint input "Ziel Live-Button" = `/doorbell-notification/mobil`) | Phone view |
 
-This way "Zurück" on the phone does not lead to the tablet dashboard. The address bar shows the path of a view while it is open. If you only use one of them, delete the other view.
+This way the close button (X) on the phone does not lead to the tablet dashboard. The address bar shows the path of a view while it is open. If you only use one of them, delete the other view.
 
 ### 4. Create voice messages
 
@@ -107,7 +107,7 @@ Or copy it manually to `/config/blueprints/automation/ha-doorbell-notification/`
 
 Manual: copy to `/config/blueprints/script/ha-doorbell-notification/`.
 
-Creates a script that sends the tablet to the doorbell view immediately. Returning is handled by the card's `idle_return` (after a few minutes without touch) or the back button. The script can be placed as a tile on any dashboard, triggered by voice or used in automations.
+Creates a script that sends the tablet to the doorbell view immediately. Returning is handled by the card's `idle_return` (after a few minutes without touch) or the close button (X). The script can be placed as a tile on any dashboard, triggered by voice or used in automations.
 
 ### 7. Theme (optional)
 

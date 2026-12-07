@@ -48,7 +48,7 @@ Kurzfassung: go2rtc mit Rückkanal einrichten, Karte über HACS installieren, Da
 |---|---|---|---|
 | `stream` | ja | – | go2rtc-Streamname |
 | `title` | | `Haustür` | Anzeige im Live-Badge |
-| `back_path` | | `/` | Pfad für „Zurück“ (z. B. das Haupt-Dashboard) |
+| `back_path` | | `/` | Ziel des Schließen-Buttons (X oben rechts), z. B. das Haupt-Dashboard |
 | `snapshot_folder` | | `doorbell` | Ordner relativ zu `/media`, wie im Blueprint |
 | `snapshot_count` | | `6` | Anzahl Bilder im Verlauf |
 | `light_entity` | | – | Licht an der Tür (Kachel wird sonst ausgeblendet) |
