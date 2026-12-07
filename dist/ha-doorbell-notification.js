@@ -34,7 +34,7 @@
  * Beispiel in examples/ha-doorbell-notification-theme.yaml
  */
 
-const KPC_VERSION = "1.11.1";
+const KPC_VERSION = "1.11.2";
 
 // Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
 const KPC_THEME_VARS = [
@@ -441,6 +441,10 @@ class KlingelPanelCard extends HTMLElement {
           .side { width: auto; flex: 1 1 auto; min-height: 0; }
           .head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 16px; }
           .snaps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
+        /* Handy: 6 Bilder nebeneinander sind zu klein, daher 3 pro Reihe */
+        @media (max-width: 600px) {
+          .snaps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
       </style>
 
