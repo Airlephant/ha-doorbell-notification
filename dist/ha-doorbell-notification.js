@@ -7,7 +7,7 @@
  *   type: custom:ha-doorbell-notification-card
  *   stream: camera.reolink_intercom_2wege   # go2rtc-Streamname (Pflicht)
  *   title: Haustür
- *   back_path: /hauspanel                    # Pfad von HausPanel
+ *   back_path: /lovelace/0                   # Ziel fuer "Zurueck"
  *   snapshot_folder: unraid/doorbell         # wie im Blueprint (relativ zu /media)
  *   snapshot_count: 6
  *   light_entity: light.licht_haustur
@@ -34,7 +34,7 @@
  * Beispiel in examples/ha-doorbell-notification-theme.yaml
  */
 
-const KPC_VERSION = "1.11.2";
+const KPC_VERSION = "1.11.3";
 
 // Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
 const KPC_THEME_VARS = [
@@ -512,7 +512,7 @@ class KlingelPanelCard extends HTMLElement {
 
           <button class="tile wide" id="back">
             <span class="ic"><ha-icon icon="mdi:arrow-left"></ha-icon></span>
-            <span class="tx"><div class="n">Zurück</div><div class="s">zu HausPanel</div></span>
+            <span class="tx"><div class="n">Zurück</div></span>
           </button>
           <div class="ver">ha-doorbell-notification ${KPC_VERSION}</div>
         </div>
