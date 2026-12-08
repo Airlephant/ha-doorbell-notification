@@ -8,7 +8,7 @@ Installation Schritt für Schritt. Überblick, Konfigurationsoptionen und Fehler
 
 | Komponente | Wofür |
 |---|---|
-| Home Assistant 2024.x oder neuer | Blueprint-Syntax `triggers:`/`actions:`, Labels |
+| Home Assistant 2024.10 oder neuer | Blueprint-Syntax `triggers:`/`actions:`, Labels |
 | [Reolink-Integration](https://www.home-assistant.io/integrations/reolink/) | Klingel-Sensor und Kamera-Entität |
 | [go2rtc](https://github.com/AlexxIT/go2rtc) **ab v1.9.11** (empfohlen als Add-on) | Stream mit Rückkanal, `preload` für schnellen Start |
 | [WebRTC Camera](https://github.com/AlexxIT/WebRTC) (HACS) | stellt `custom:webrtc-camera` bereit, die die Karte intern nutzt |
@@ -73,15 +73,15 @@ Updates erscheinen danach in HACS. HACS funktioniert nur mit öffentlichen Repos
 1. **Einstellungen → Dashboards → Dashboard hinzufügen**, URL z. B. `doorbell-notification`.
 2. Bearbeiten → ⋮ → **Raw-Konfigurationseditor**, Inhalt von `examples/ha-doorbell-notification-dashboard.yaml` einfügen und anpassen.
 
-Im Vollbildmodus verdeckt die Karte den HA-Header. Zum Bearbeiten die Ansicht mit `?edit=1` aufrufen, z. B. `/doorbell-notification/live?edit=1`.
+Im Vollbildmodus verdeckt die Karte den Header von Home Assistant. Zum Bearbeiten die Ansicht mit `?edit=1` aufrufen, z. B. `/doorbell-notification/live?edit=1`.
 
 Das Beispiel enthält zwei Ansichten mit derselben Karte und die Aufnahmen-Ansicht:
 
 | Ansicht | Für | `back_path` |
 |---|---|---|
-| `live` | Wandtablet (Blueprint-Feld „Klingel-Ansicht“) | Haupt-Dashboard des Tablets |
-| `mobil` | Handy (Blueprint-Feld „Ziel Live-Button“ = `/doorbell-notification/mobil`) | Handy-Ansicht |
-| `aufnahmen` | Videos vom Klingeln (`custom:ha-doorbell-recordings-card`) | `live` |
+| `live` | Wandtablet (Blueprint-Feld „Doorbell view“) | Haupt-Dashboard des Tablets |
+| `mobil` | Handy (Blueprint-Feld „Live button target“ = `/doorbell-notification/mobil`) | Handy-Ansicht |
+| `aufnahmen` | Videos vom Klingeln (`custom:doorbell-recordings-card`) | `live` |
 
 So führt der Schließen-Button (X) am Handy nicht zum Tablet-Dashboard. Den Pfad einer Ansicht zeigt die Adresszeile, wenn sie geöffnet ist. Wer nur eins von beiden nutzt, löscht die andere Ansicht.
 
@@ -118,7 +118,7 @@ Erzeugt ein Skript, das das Tablet sofort zur Klingel-Ansicht schickt. Zurück g
    frontend:
      themes: !include_dir_merge_named themes
    ```
-   Wenn die Zeile neu ist, HA neu starten. Sonst reicht **Entwicklerwerkzeuge → Aktionen →** `frontend.reload_themes`.
+   Wenn die Zeile neu ist, Home Assistant neu starten. Sonst reicht **Entwicklerwerkzeuge → Aktionen →** `frontend.reload_themes`.
 3. Die Ansicht mit `?edit=1` öffnen, die Ansicht bearbeiten (Stift) und unter **Theme** z. B. `doorbell-notification-light` wählen. Oder im Raw-Konfigurationseditor:
    ```yaml
    views:
@@ -130,6 +130,6 @@ Alle Theme-Variablen: [README.de.md → Farben per Theme](README.de.md#farben-pe
 
 ## Snapshots auf einem Netzwerkspeicher
 
-Netzwerkspeicher unter **Einstellungen → System → Speicher** mit Verwendung **Medien** einbinden. Er liegt dann unter `/media/<name>`. Im Blueprint `<name>/doorbell` als Ordner eintragen. Falls HA nicht schreiben darf, den Pfad unter `allowlist_external_dirs` freigeben.
+Netzwerkspeicher unter **Einstellungen → System → Speicher** mit Verwendung **Medien** einbinden. Er liegt dann unter `/media/<name>`. Im Blueprint `<name>/doorbell` als Ordner eintragen. Falls Home Assistant nicht schreiben darf, den Pfad unter `allowlist_external_dirs` freigeben.
 
 Fotos und Videos werden nicht automatisch gelöscht. Alte Dateien z. B. per Cron-Job auf dem Speicher entfernen (`find <ordner> -type f -mtime +30 -delete`).

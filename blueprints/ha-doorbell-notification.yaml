@@ -1,41 +1,46 @@
 blueprint:
   name: Doorbell Notification
+  author: Airlephant
   description: >
-    Sendet bei Klingeln eine Push-Nachricht mit Snapshot an die Companion App
-    und nimmt optional ein Video auf.
-    Snapshots werden unter /media gespeichert (nur mit Anmeldung abrufbar),
-    nicht im oeffentlichen www-Ordner. Basiert auf dem Blueprint von
-    community.home-assistant.io/t/489144.
+    Sends a push notification with a snapshot to the Companion App when the
+    doorbell rings and optionally records a video. Can switch a wall tablet
+    (Kiosk Satellite) to the intercom view and play a reply from the phone at
+    the door (Reolink Talk).
+    Snapshots are stored under /media (only accessible when logged in), not in
+    the public www folder.
+    Based on the blueprint from community.home-assistant.io/t/489144.
   domain: automation
+  homeassistant:
+    min_version: 2024.10.0
   input:
     notification_title:
-      name: Notification title (Optional)
+      name: Notification title (optional)
       default: Someone rang the doorbell!
     doorbell_button:
       name: Trigger entity
-      description: Wechsel dieser Entitaet von off auf on startet die Automation.
+      description: A change of this entity from off to on starts the automation.
       selector:
         entity:
           multiple: false
     doorbell_cam:
-      name: Doorbell Cam
+      name: Doorbell camera
       selector:
         entity:
           domain: camera
           multiple: false
     snapshot_folder:
-      name: Snapshot-Ordner unter /media
+      name: Snapshot folder under /media
       description: >
-        Pfad relativ zu /media, ohne fuehrenden Slash.
-        Beispiel fuer ein eingebundenes Netzwerk-Share namens "unraid": unraid/doorbell
+        Path relative to /media, without leading slash.
+        Example for a network storage named "unraid": unraid/doorbell
       default: doorbell
       selector:
         text:
     record_duration:
-      name: Video aufnehmen (Sekunden)
+      name: Record video (seconds)
       description: >
-        Laenge des Videos beim Klingeln, gespeichert im Snapshot-Ordner unter
-        demselben Namen wie das Foto (.mp4). 0 = kein Video.
+        Length of the video recorded when the doorbell rings, stored in the
+        snapshot folder with the same name as the photo (.mp4). 0 = no video.
       default: 0
       selector:
         number:
@@ -45,10 +50,10 @@ blueprint:
           unit_of_measurement: s
           mode: slider
     record_lookback:
-      name: Vorlauf (Sekunden)
+      name: Lookback (seconds)
       description: >
-        Sekunden vor dem Klingeln mit aufnehmen. Wirkt nur, wenn an der Kamera
-        "Stream vorladen" eingeschaltet ist.
+        Seconds before the ring to include. Only works if "Preload stream" is
+        enabled on the camera.
       default: 0
       selector:
         number:
@@ -58,8 +63,8 @@ blueprint:
           unit_of_measurement: s
           mode: slider
     notify_devices:
-      name: Geräte für Benachrichtigung
-      description: Ein oder mehrere Handys mit Companion App
+      name: Devices to notify
+      description: One or more phones with the Companion App
       selector:
         device:
           multiple: true
@@ -79,43 +84,45 @@ blueprint:
             - US-EN-Daisy-Front-Door-Motion.wav
             - US-EN-Alexa-Motion-Detected-Generic.wav
     live_title:
-      name: Titel Live-Button
-      description: Button oeffnet das Kamera-Popup (More-Info mit Livestream) in der Companion App
+      name: Live button title
+      description: The button opens the camera popup (more info with live stream) in the Companion App.
       default: Live
     live_uri:
-      name: Ziel Live-Button (optional)
+      name: Live button target (optional)
       description: >
-        Leer = Kamera-Popup der Companion App.
-        Fuer Gegensprechen den Pfad einer Dashboard-Ansicht mit WebRTC-Camera-Karte
-        eintragen, z. B. /doorbell-notification/live
+        Empty = camera popup of the Companion App.
+        For two-way audio, enter the path of a dashboard view with the
+        intercom card, e.g. /doorbell-notification/live
       default: ""
       selector:
         text:
     tablet_select:
-      name: Tablet-Navigation (Kiosk Satellite)
-      description: Auswahl-Entitaet des Tablets, mit der HA zu einer Dashboard-Ansicht navigiert. Leer = kein Tablet.
+      name: Tablet navigation (Kiosk Satellite)
+      description: >
+        Select entity of the tablet that Home Assistant uses to navigate to a
+        dashboard view. Empty = no tablet.
       default: ""
       selector:
         entity:
           domain: select
           multiple: false
     doorbell_view:
-      name: Klingel-Ansicht
+      name: Doorbell view
       description: >
-        Option der Auswahl-Entitaet fuer die Panel-Ansicht mit WebRTC-Karte,
-        exakt wie in der Auswahl angezeigt, z. B. doorbell-notification/live
+        Option of the select entity for the view with the intercom card,
+        exactly as shown in the select, e.g. doorbell-notification/live
       default: ""
       selector:
         text:
     home_view:
-      name: Zurueck-Ansicht
-      description: Option der Auswahl-Entitaet fuer HausPanel, exakt wie in der Auswahl angezeigt.
+      name: Return view
+      description: Option of the select entity the tablet returns to, exactly as shown in the select.
       default: ""
       selector:
         text:
     return_after:
-      name: Zurueck nach
-      description: Wie lange nach dem letzten Klingeln das Tablet zurueckwechselt.
+      name: Return after
+      description: How long after the last ring the tablet switches back.
       default: 3
       selector:
         number:
@@ -125,31 +132,31 @@ blueprint:
           mode: slider
           step: 1
     talk_player:
-      name: Reolink-Talk-Player (optional)
-      description: media_player von Reolink Talk. Leer = keine Sprach-Buttons in der Push-Nachricht.
+      name: Reolink Talk player (optional)
+      description: Media player of Reolink Talk. Empty = no voice buttons in the push notification.
       default: ""
       selector:
         entity:
           domain: media_player
           multiple: false
     tts_entity:
-      name: Sprachausgabe (TTS)
+      name: Text-to-speech entity
       default: tts.home_assistant_cloud
       selector:
         entity:
           domain: tts
           multiple: false
     push_message:
-      name: Nachricht fuers Handy (optional)
-      description: Text-Helfer, der als Button in der Push-Nachricht erscheint.
+      name: Message from the phone (optional)
+      description: Text helper that appears as a button in the push notification.
       default: ""
       selector:
         entity:
           domain: input_text
           multiple: false
     reply_timeout:
-      name: Antwort moeglich fuer
-      description: Wie lange nach dem Klingeln die Buttons am Handy noch etwas abspielen.
+      name: Reply possible for
+      description: How long after the ring the buttons on the phone can still play something.
       default: 3
       selector:
         number:
@@ -158,7 +165,6 @@ blueprint:
           step: 1
           unit_of_measurement: min
           mode: slider
-  source_url: https://github.com/Airlephant/ha-doorbell-notification/blob/main/blueprints/ha-doorbell-notification.yaml
 
 mode: parallel
 max: 10
@@ -218,7 +224,7 @@ actions:
     data:
       filename: "{{ snapshot_file }}"
 
-  - alias: Benachrichtigung an jedes gewaehlte Geraet
+  - alias: Notify each selected device
     repeat:
       for_each: "{{ devices }}"
       sequence:
@@ -236,13 +242,13 @@ actions:
               image: "{{ image_url }}"
               actions: "{{ push_actions }}"
 
-  - alias: Video, Tablet und Antworten vom Handy gleichzeitig abarbeiten
+  - alias: Handle video, tablet and phone replies in parallel
     parallel:
-      - alias: Video aufnehmen (nur wenn Laenge > 0)
+      - alias: Record video (only if length > 0)
         sequence:
           - condition: template
             value_template: "{{ record_s | int(0) > 0 }}"
-          - alias: Schlaegt fehl, wenn die Kamera noch aufnimmt (erneutes Klingeln) - dann weiter
+          - alias: Fails if the camera is still recording (repeated ring) - continue
             action: camera.record
             continue_on_error: true
             target:
@@ -254,7 +260,7 @@ actions:
 
       - alias: Tablet
         sequence:
-          - alias: Tablet zur Klingel-Ansicht (nur wenn eingerichtet)
+          - alias: Switch tablet to doorbell view (only if configured)
             if:
               - condition: template
                 value_template: >
@@ -269,28 +275,28 @@ actions:
                 data:
                   option: "{{ view_doorbell }}"
 
-          - alias: Ohne Tablet hier fertig
+          - alias: Done here without tablet
             condition: template
             value_template: "{{ tablet | string | length > 0 and view_home in (state_attr(tablet, 'options') or []) }}"
 
-          - alias: Warten, bis die Klingel wieder aus ist
+          - alias: Wait until the doorbell is off again
             wait_template: "{{ is_state(bell, 'off') }}"
             timeout:
               minutes: 15
             continue_on_timeout: true
 
-          - alias: Wartezeit
+          - alias: Delay
             delay:
               minutes: "{{ return_min }}"
 
-          - alias: Nur zurueck, wenn seitdem nichts Neues passiert ist
+          - alias: Only return if nothing new happened since
             condition: template
             value_template: >
               {% set limit = now() - timedelta(minutes=return_min | int, seconds=-5) %}
               {{ states[bell].last_changed <= limit
                  and states(tablet) == view_doorbell }}
 
-          - alias: Tablet zurueck zu HausPanel
+          - alias: Switch tablet back
             action: select.select_option
             continue_on_error: true
             target:
@@ -298,7 +304,7 @@ actions:
             data:
               option: "{{ view_home }}"
 
-      - alias: Antwort vom Handy an der Tuer abspielen
+      - alias: Play reply from the phone at the door
         sequence:
           - condition: template
             value_template: "{{ talk | string | length > 0 }}"
@@ -314,7 +320,7 @@ actions:
             timeout:
               minutes: "{{ reply_min }}"
             continue_on_timeout: false
-          - alias: Benachrichtigung auf allen Handys entfernen
+          - alias: Clear notification on all phones
             repeat:
               for_each: "{{ devices }}"
               sequence:

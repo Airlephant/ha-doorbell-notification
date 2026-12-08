@@ -1,4 +1,4 @@
-# Example themes for ha-doorbell-notification-card
+# Example themes for doorbell-notification-card and doorbell-recordings-card
 #
 # Copy into your themes folder, e.g. /config/themes/doorbell-notification.yaml, with
 #   frontend:

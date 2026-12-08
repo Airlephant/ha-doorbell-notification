@@ -6,7 +6,7 @@
 #   live  -> Wandtablet, zurueck zum Haupt-Dashboard
 #   mobil -> Handy (Live-Button der Push-Nachricht), zurueck zur Handy-Ansicht
 # Dazu die Aufnahmen-Ansicht:
-#   aufnahmen -> Videos aus dem Snapshot-Ordner (Blueprint: "Video aufnehmen" > 0)
+#   aufnahmen -> Videos aus dem Snapshot-Ordner (Blueprint: "Record video" > 0)
 # Den Pfad einer Ansicht findest du in der Adresszeile, wenn sie geoeffnet ist,
 # z. B. /hauspanel/0 -> back_path: /hauspanel/0
 title: Klingel
@@ -16,11 +16,11 @@ views:
     type: panel
     # theme: doorbell-notification-light   # optional, siehe examples/ha-doorbell-notification-theme.yaml
     cards:
-      - type: custom:ha-doorbell-notification-card
+      - type: custom:doorbell-notification-card
         stream: camera.reolink_intercom_2wege
         title: Haustür
         back_path: /HAUSPANEL-PFAD-HIER-EINTRAGEN
-        snapshot_folder: doorbell        # wie im Blueprint-Feld "Snapshot-Ordner"
+        snapshot_folder: doorbell        # wie im Blueprint-Feld "Snapshot folder under /media"
         snapshot_count: 6
         light_entity: light.licht_haustur
         # door_entity: lock.haustuer     # sobald es einen Tueroeffner gibt
@@ -40,7 +40,7 @@ views:
     type: panel
     subview: true                        # kein eigener Tab
     cards:
-      - type: custom:ha-doorbell-notification-card
+      - type: custom:doorbell-notification-card
         stream: camera.reolink_intercom_2wege
         title: Haustür
         back_path: /MOBIL-PFAD-HIER-EINTRAGEN
@@ -62,8 +62,8 @@ views:
     type: panel
     subview: true
     cards:
-      - type: custom:ha-doorbell-recordings-card
-        folder: doorbell                 # wie im Blueprint-Feld "Snapshot-Ordner"
+      - type: custom:doorbell-recordings-card
+        folder: doorbell                 # wie im Blueprint-Feld "Snapshot folder under /media"
         title: Haustür
         count: 24
         back_path: /doorbell-notification/live   # nur wenn direkt aufgerufen; aus live/mobil

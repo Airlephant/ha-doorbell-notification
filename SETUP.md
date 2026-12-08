@@ -8,7 +8,7 @@ Step-by-step installation. Overview, configuration options and troubleshooting: 
 
 | Component | Used for |
 |---|---|
-| Home Assistant 2024.x or newer | Blueprint syntax `triggers:`/`actions:`, labels |
+| Home Assistant 2024.10 or newer | Blueprint syntax `triggers:`/`actions:`, labels |
 | [Reolink integration](https://www.home-assistant.io/integrations/reolink/) | Doorbell sensor and camera entity |
 | [go2rtc](https://github.com/AlexxIT/go2rtc) **v1.9.11 or newer** (add-on recommended) | Stream with backchannel, `preload` for fast start |
 | [WebRTC Camera](https://github.com/AlexxIT/WebRTC) (HACS) | Provides `custom:webrtc-camera`, used internally by the card |
@@ -73,15 +73,15 @@ Updates then show up in HACS. HACS only works with public repositories.
 1. **Settings → Dashboards → Add dashboard**, URL e.g. `doorbell-notification`.
 2. Edit → ⋮ → **Raw configuration editor**, paste the content of `examples/ha-doorbell-notification-dashboard.yaml` and adjust it.
 
-In full screen mode the card covers the HA header. To edit, open the view with `?edit=1`, e.g. `/doorbell-notification/live?edit=1`.
+In full screen mode the card covers the Home Assistant header. To edit, open the view with `?edit=1`, e.g. `/doorbell-notification/live?edit=1`.
 
 The example contains two views with the same card and the recordings view:
 
 | View | For | `back_path` |
 |---|---|---|
-| `live` | Wall tablet (blueprint input "Klingel-Ansicht") | Main dashboard of the tablet |
-| `mobil` | Phone (blueprint input "Ziel Live-Button" = `/doorbell-notification/mobil`) | Phone view |
-| `aufnahmen` | Doorbell videos (`custom:ha-doorbell-recordings-card`) | `live` |
+| `live` | Wall tablet (blueprint input "Doorbell view") | Main dashboard of the tablet |
+| `mobil` | Phone (blueprint input "Live button target" = `/doorbell-notification/mobil`) | Phone view |
+| `aufnahmen` | Doorbell videos (`custom:doorbell-recordings-card`) | `live` |
 
 This way the close button (X) on the phone does not lead to the tablet dashboard. The address bar shows the path of a view while it is open. If you only use one of them, delete the other view.
 
@@ -118,7 +118,7 @@ Creates a script that sends the tablet to the doorbell view immediately. Returni
    frontend:
      themes: !include_dir_merge_named themes
    ```
-   If this line is new, restart HA. Otherwise **Developer tools → Actions →** `frontend.reload_themes` is enough.
+   If this line is new, restart Home Assistant. Otherwise **Developer tools → Actions →** `frontend.reload_themes` is enough.
 3. Open the view with `?edit=1`, edit the view (pencil) and select the theme under **Theme**, e.g. `doorbell-notification-light`. Or in the raw configuration editor:
    ```yaml
    views:
@@ -130,6 +130,6 @@ All theme variables: [README.md → Colors via theme](README.md#colors-via-theme
 
 ## Snapshots on network storage
 
-Add the network storage under **Settings → System → Storage** with usage **Media**. It is then available under `/media/<name>`. Enter `<name>/doorbell` as folder in the blueprint. If HA is not allowed to write, add the path to `allowlist_external_dirs`.
+Add the network storage under **Settings → System → Storage** with usage **Media**. It is then available under `/media/<name>`. Enter `<name>/doorbell` as folder in the blueprint. If Home Assistant is not allowed to write, add the path to `allowlist_external_dirs`.
 
 Snapshots and videos are not deleted automatically. Remove old files e.g. with a cron job on the storage (`find <folder> -type f -mtime +30 -delete`).

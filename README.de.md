@@ -10,9 +10,21 @@ Das Paket besteht aus diesen Teilen:
 |---|---|
 | `blueprints/ha-doorbell-notification.yaml` | Automation-Blueprint: Snapshot, Video, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
 | `blueprints/ha-doorbell-notification-open-view.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen |
-| `dist/ha-doorbell-notification.js` | Lovelace-Karten `custom:ha-doorbell-notification-card` (Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf) und `custom:ha-doorbell-recordings-card` (letzte Aufnahmen) |
+| `dist/ha-doorbell-notification.js` | Dashboard-Karten `custom:doorbell-notification-card` (Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf) und `custom:doorbell-recordings-card` (letzte Aufnahmen) |
 | `examples/ha-doorbell-notification-dashboard.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
 | `examples/ha-doorbell-notification-theme.yaml` | Beispiel-Themes (dunkel und hell) für die Kartenfarben |
+
+Community-Projekt, kein offizieller Bestandteil von Home Assistant.
+
+## Screenshots
+
+![Gegensprech-Karte im Querformat](images/intercom-landscape.png)
+
+| Aufnahmen-Karte | Gegensprech-Karte im Hochformat |
+|---|---|
+| ![Aufnahmen-Karte](images/recordings-landscape.png) | ![Gegensprech-Karte im Hochformat](images/intercom-portrait.png) |
+
+Die Screenshots zeigen die Karten mit Beispieldaten. Das Kamerabild ist ein Platzhalter.
 
 ## Funktionen
 
@@ -32,8 +44,8 @@ Das Paket besteht aus diesen Teilen:
 - Licht an der Haustür schalten, optional Türöffner (Doppeltipp zur Sicherheit)
 - Lautstärkeregler für den Klingel-Lautsprecher
 - Uhrzeit des letzten Klingelns und Verlauf der letzten Snapshots; Bilder mit Video öffnen die Aufnahmen-Ansicht
-- Vollbild über HA-Header und Seitenleiste, Layout für Quer- und Hochformat
-- Optik im Stil moderner Glas-Dashboards (dunkler Verlauf, halbtransparente Kacheln), Farben per HA-Theme anpassbar
+- Vollbild über Header und Seitenleiste von Home Assistant, Layout für Quer- und Hochformat
+- Optik im Stil moderner Glas-Dashboards (dunkler Verlauf, halbtransparente Kacheln), Farben per Home Assistant Theme anpassbar
 
 **Aufnahmen-Karte**
 - Letzte Klingel-Videos im selben Stil: Player links, Liste rechts
@@ -49,7 +61,7 @@ Kurzfassung: go2rtc mit Rückkanal einrichten, Karte über HACS installieren, Da
 
 ## Konfiguration
 
-### Karte `custom:ha-doorbell-notification-card`
+### Karte `custom:doorbell-notification-card`
 
 | Option | Pflicht | Standard | Beschreibung |
 |---|---|---|---|
@@ -77,7 +89,7 @@ Kurzfassung: go2rtc mit Rückkanal einrichten, Karte über HACS installieren, Da
 Beispiel:
 
 ```yaml
-type: custom:ha-doorbell-notification-card
+type: custom:doorbell-notification-card
 stream: haustuer
 title: Haustür
 back_path: /lovelace/0
@@ -87,7 +99,7 @@ talk_player: media_player.reolink_talk_haustuer
 message_label: Sprachnachricht
 ```
 
-### Karte `custom:ha-doorbell-recordings-card`
+### Karte `custom:doorbell-recordings-card`
 
 | Option | Pflicht | Standard | Beschreibung |
 |---|---|---|---|
@@ -132,22 +144,24 @@ Im Vollbild hängt die Karte außerhalb der Ansicht. Sie übernimmt die Werte tr
 
 ### Blueprint
 
-| Feld | Beschreibung |
+| Feld (Name im Blueprint) | Beschreibung |
 |---|---|
 | Trigger entity | Klingel-Sensor (Wechsel `off` → `on`) |
-| Doorbell Cam | Kamera-Entität für den Snapshot |
-| Snapshot-Ordner unter /media | z. B. `doorbell` oder `<netzwerkspeicher>/doorbell` |
-| Video aufnehmen | Länge in Sekunden, 0 = kein Video. Gleicher Ordner und Name wie das Foto. |
-| Vorlauf | Sekunden vor dem Klingeln; nur mit „Stream vorladen“ an der Kamera |
-| Geräte für Benachrichtigung | Handys mit Companion App |
-| Titel / Ziel Live-Button | Leer = Kamera-Popup; alternativ Pfad einer Dashboard-Ansicht |
-| Tablet-Navigation | Auswahl-Entität von Kiosk Satellite (optional) |
-| Klingel-Ansicht / Zurück-Ansicht | Optionen der Auswahl-Entität, exakt wie dort angezeigt |
-| Zurück nach | Minuten nach dem letzten Klingeln |
-| Reolink-Talk-Player | Leer = keine Sprach-Buttons in der Push-Nachricht |
-| Sprachausgabe (TTS) | TTS-Entität |
-| Nachricht fürs Handy | Text-Helfer für den festen Button in der Push-Nachricht |
-| Antwort möglich für | Minuten, in denen die Buttons am Handy wirken. Nach einer Antwort wird die Benachrichtigung auf allen gewählten Handys entfernt. |
+| Doorbell camera | Kamera-Entität für den Snapshot |
+| Snapshot folder under /media | z. B. `doorbell` oder `<netzwerkspeicher>/doorbell` |
+| Record video | Länge in Sekunden, 0 = kein Video. Gleicher Ordner und Name wie das Foto. |
+| Lookback | Vorlauf in Sekunden vor dem Klingeln; nur mit „Stream vorladen“ an der Kamera |
+| Devices to notify | Handys mit Companion App |
+| Live button title / target | Leer = Kamera-Popup; alternativ Pfad einer Dashboard-Ansicht |
+| Tablet navigation | Auswahl-Entität von Kiosk Satellite (optional) |
+| Doorbell view / Return view | Optionen der Auswahl-Entität, exakt wie dort angezeigt |
+| Return after | Minuten nach dem letzten Klingeln |
+| Reolink Talk player | Leer = keine Sprach-Buttons in der Push-Nachricht |
+| Text-to-speech entity | TTS-Entität |
+| Message from the phone | Text-Helfer für den festen Button in der Push-Nachricht |
+| Reply possible for | Minuten, in denen die Buttons am Handy wirken. Nach einer Antwort wird die Benachrichtigung auf allen gewählten Handys entfernt. |
+
+Die Eingaben des Blueprints sind auf Englisch beschriftet. Die Texte der Buttons in der Push-Nachricht („Antworten“, „Sprechen“) sind deutsch.
 
 Android zeigt höchstens drei Buttons pro Benachrichtigung: Live, eine feste Nachricht und Antworten.
 
@@ -155,7 +169,7 @@ Android zeigt höchstens drei Buttons pro Benachrichtigung: Live, eine feste Nac
 
 | Problem | Ursache / Lösung |
 |---|---|
-| Kein Mikrofon am Tablet | HA muss per HTTPS laufen oder Kiosk Satellite mit „Proxy für sicheren Kontext“. Mikrofon-Berechtigung der App prüfen. Wake-Word-Erkennung kann das Mikrofon belegen. |
+| Kein Mikrofon am Tablet | Home Assistant muss per HTTPS laufen oder Kiosk Satellite mit „Proxy für sicheren Kontext“. Mikrofon-Berechtigung der App prüfen. Wake-Word-Erkennung kann das Mikrofon belegen. |
 | Kein Ton in der Kiosk-Kameraansicht | Kiosk Satellite: „Play sound for a single camera“ einschalten |
 | Sprachnachricht abgehackt | Nicht gleichzeitig den go2rtc-Rückkanal nutzen. Die Karte entfernt die Mikrofonspur während Ansagen. Gegenprobe mit geschlossener Ansicht über `tts.speak`. |
 | Alte Kartenversion | HACS: Update installieren und neu laden. Manuell: Zahl hinter `?v=` erhöhen. Die Version steht unten in der Seitenleiste. |

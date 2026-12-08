@@ -1,10 +1,10 @@
 /*
- * ha-doorbell-notification-card – Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil
+ * doorbell-notification-card – Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil
  * Benoetigt: WebRTC Camera (HACS) fuer custom:webrtc-camera
  * Repo: https://github.com/Airlephant/ha-doorbell-notification
  *
  * Konfiguration (Beispiel):
- *   type: custom:ha-doorbell-notification-card
+ *   type: custom:doorbell-notification-card
  *   stream: camera.reolink_intercom_2wege   # go2rtc-Streamname (Pflicht)
  *   title: Haustür
  *   back_path: /lovelace/0                   # Ziel des Schliessen-Buttons (X)
@@ -27,20 +27,20 @@
  *   mic_default: false
  *   sound_default: true
  *   height: 100vh
- *   fullscreen: true    # deckt HA-Header/Seitenleiste ab (aus im Bearbeitungsmodus ?edit=1)
+ *   fullscreen: true    # deckt Home-Assistant-Header/Seitenleiste ab (aus im Bearbeitungsmodus ?edit=1)
  *   idle_return: 5      # Minuten ohne Beruehrung -> zurueck zu back_path (0 = aus)
  *   recordings_path: /doorbell-notification/aufnahmen   # optional: Kachel "Aufnahmen";
  *                                            # Bild mit Video antippen oeffnet dort das Video
  *
- * Zweite Karte in dieser Datei: custom:ha-doorbell-recordings-card (siehe unten)
+ * Zweite Karte in dieser Datei: custom:doorbell-recordings-card (siehe unten)
  *
- * Farben: ueber Theme-Variablen kpc-* im HA-Theme (Liste KPC_THEME_VARS),
+ * Farben: ueber Theme-Variablen kpc-* im Home Assistant Theme (Liste KPC_THEME_VARS),
  * Beispiel in examples/ha-doorbell-notification-theme.yaml
  */
 
-const KPC_VERSION = "1.13.2";
+const KPC_VERSION = "1.14.0";
 
-// Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
+// Theme-Variablen, die im Home Assistant Theme gesetzt werden koennen (ohne fuehrende --)
 const KPC_THEME_VARS = [
   "kpc-text",
   "kpc-text-muted",
@@ -136,11 +136,11 @@ function fmtRelative(d) {
   return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + `, ${fmtTime(d)}`;
 }
 
-// Gemeinsame Styles beider Karten (Farben ueber kpc-* im HA-Theme)
+// Gemeinsame Styles beider Karten (Farben ueber kpc-* im Home Assistant Theme)
 function kpcCss(height) {
   return `
         :host {
-          /* Interne Werte: im HA-Theme ueber kpc-* ueberschreibbar (siehe README, Theme) */
+          /* Interne Werte: im Home Assistant Theme ueber kpc-* ueberschreibbar (siehe README, Theme) */
           --_text: var(--kpc-text, #f2f4f5);
           --_muted: var(--kpc-text-muted, rgba(255, 255, 255, 0.6));
           --_glass: var(--kpc-tile-background, rgba(255, 255, 255, 0.07));
@@ -413,11 +413,11 @@ function kpcCss(height) {
 class KpcBase extends HTMLElement {
   _ensureRoot() {
     if (this._isFullscreen()) {
-      // Eigener Container direkt unter <body>, damit HA-Header und Container
+      // Eigener Container direkt unter <body>, damit Header und Container von Home Assistant
       // das Vollbild nicht einschraenken
       if (!this._portal) {
         this._portal = document.createElement("div");
-        this._portal.className = "ha-doorbell-notification-portal";
+        this._portal.className = "doorbell-notification-portal";
         this._portal.attachShadow({ mode: "open" });
       }
       if (this.isConnected && !this._portal.isConnected) document.body.appendChild(this._portal);
@@ -461,7 +461,7 @@ class KpcBase extends HTMLElement {
 class KlingelPanelCard extends KpcBase {
   setConfig(config) {
     if (!config || !config.stream) {
-      throw new Error("ha-doorbell-notification-card: 'stream' (go2rtc-Streamname) fehlt");
+      throw new Error("doorbell-notification-card: 'stream' (go2rtc-Streamname) fehlt");
     }
     this._config = {
       title: "Haustür",
@@ -524,6 +524,11 @@ class KlingelPanelCard extends KpcBase {
 
   getCardSize() {
     return 12;
+  }
+
+  // Sections-Ansicht: Layout braucht die volle Breite (Video + Seitenleiste)
+  getGridOptions() {
+    return { columns: "full", rows: "auto", min_columns: 12 };
   }
 
   connectedCallback() {
@@ -1227,9 +1232,9 @@ ${kpcCss(c.height)}
 }
 
 /*
- * ha-doorbell-recordings-card – letzte Klingel-Aufnahmen im selben Stil
+ * doorbell-recordings-card – letzte Klingel-Aufnahmen im selben Stil
  *
- *   type: custom:ha-doorbell-recordings-card
+ *   type: custom:doorbell-recordings-card
  *   folder: castledcs/Intercom      # Ordner unter /media mit .mp4 (und .jpg vom Blueprint)
  *   title: Haustür
  *   count: 24                       # Anzahl Aufnahmen in der Liste
@@ -1306,6 +1311,11 @@ class DoorbellRecordingsCard extends KpcBase {
 
   getCardSize() {
     return 12;
+  }
+
+  // Sections-Ansicht: Layout braucht die volle Breite (Video + Seitenleiste)
+  getGridOptions() {
+    return { columns: "full", rows: "auto", min_columns: 12 };
   }
 
   connectedCallback() {
@@ -1686,22 +1696,26 @@ ${kpcCss(c.height)}
   }
 }
 
-if (!customElements.get("ha-doorbell-notification-card")) {
-  customElements.define("ha-doorbell-notification-card", KlingelPanelCard);
+if (!customElements.get("doorbell-notification-card")) {
+  customElements.define("doorbell-notification-card", KlingelPanelCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: "ha-doorbell-notification-card",
+    type: "doorbell-notification-card",
     name: "Doorbell Notification",
-    description: "Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil",
+    preview: false,
+    documentationURL: "https://github.com/Airlephant/ha-doorbell-notification",
+    description: "Full screen intercom view for a video doorbell (live video, two-way audio, voice messages, door, light, snapshots)",
   });
-  console.info(`%c HA-DOORBELL-NOTIFICATION %c ${KPC_VERSION} `, "background:#2d4b4f;color:#fff", "background:#f6c844;color:#1d2433");
+  console.info(`%c DOORBELL-NOTIFICATION %c ${KPC_VERSION} `, "background:#2d4b4f;color:#fff", "background:#f6c844;color:#1d2433");
 }
-if (!customElements.get("ha-doorbell-recordings-card")) {
-  customElements.define("ha-doorbell-recordings-card", DoorbellRecordingsCard);
+if (!customElements.get("doorbell-recordings-card")) {
+  customElements.define("doorbell-recordings-card", DoorbellRecordingsCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: "ha-doorbell-recordings-card",
+    type: "doorbell-recordings-card",
     name: "Doorbell Recordings",
-    description: "Letzte Klingel-Aufnahmen im Stil der Gegensprech-Ansicht",
+    preview: false,
+    documentationURL: "https://github.com/Airlephant/ha-doorbell-notification",
+    description: "Latest doorbell recordings with player, day filter and thumbnails",
   });
 }

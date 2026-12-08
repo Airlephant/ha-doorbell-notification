@@ -10,11 +10,23 @@ The package consists of these parts:
 |---|---|
 | `blueprints/ha-doorbell-notification.yaml` | Automation blueprint: snapshot, video, push notification, tablet control, replies from the phone |
 | `blueprints/ha-doorbell-notification-open-view.yaml` | Script blueprint: open the doorbell view on the tablet manually |
-| `dist/ha-doorbell-notification.js` | Lovelace cards `custom:ha-doorbell-notification-card` (live view with two-way talk, voice messages, light, history) and `custom:ha-doorbell-recordings-card` (latest recordings) |
+| `dist/ha-doorbell-notification.js` | Dashboard cards `custom:doorbell-notification-card` (live view with two-way talk, voice messages, light, history) and `custom:doorbell-recordings-card` (latest recordings) |
 | `examples/ha-doorbell-notification-dashboard.yaml` | Example dashboard with a panel view for the card |
 | `examples/ha-doorbell-notification-theme.yaml` | Example themes (dark and light) for the card colors |
 
 The card UI is in German.
+
+This is a community project and not an official part of Home Assistant.
+
+## Screenshots
+
+![Intercom card in landscape](images/intercom-landscape.png)
+
+| Recordings card | Intercom card in portrait |
+|---|---|
+| ![Recordings card](images/recordings-landscape.png) | ![Intercom card in portrait](images/intercom-portrait.png) |
+
+The screenshots show the cards with sample data. The camera image is a placeholder.
 
 ## Features
 
@@ -34,8 +46,8 @@ The card UI is in German.
 - Toggle the front door light, optional door opener (double tap for safety)
 - Volume slider for the doorbell speaker
 - Time of the last ring and history of the latest snapshots; images with a video open the recordings view
-- Full screen over the HA header and sidebar, layout for landscape and portrait
-- Modern glass dashboard look (dark gradient, translucent tiles), colors adjustable via HA theme
+- Full screen over the Home Assistant header and sidebar, layout for landscape and portrait
+- Modern glass dashboard look (dark gradient, translucent tiles), colors adjustable via Home Assistant theme
 
 **Recordings card**
 - Latest doorbell videos in the same style: player on the left, list on the right
@@ -51,7 +63,7 @@ Short version: set up go2rtc with backchannel, install the card via HACS, create
 
 ## Configuration
 
-### Card `custom:ha-doorbell-notification-card`
+### Card `custom:doorbell-notification-card`
 
 | Option | Required | Default | Description |
 |---|---|---|---|
@@ -79,7 +91,7 @@ Short version: set up go2rtc with backchannel, install the card via HACS, create
 Example:
 
 ```yaml
-type: custom:ha-doorbell-notification-card
+type: custom:doorbell-notification-card
 stream: haustuer
 title: Haustür
 back_path: /lovelace/0
@@ -89,7 +101,7 @@ talk_player: media_player.reolink_talk_haustuer
 message_label: Sprachnachricht
 ```
 
-### Card `custom:ha-doorbell-recordings-card`
+### Card `custom:doorbell-recordings-card`
 
 | Option | Required | Default | Description |
 |---|---|---|---|
@@ -137,21 +149,21 @@ In full screen mode the card is placed outside the view. It still takes the valu
 | Field | Description |
 |---|---|
 | Trigger entity | Doorbell sensor (change `off` → `on`) |
-| Doorbell Cam | Camera entity for the snapshot |
+| Doorbell camera | Camera entity for the snapshot |
 | Snapshot folder under /media | e.g. `doorbell` or `<network-storage>/doorbell` |
 | Record video | Length in seconds, 0 = no video. Same folder and name as the snapshot. |
 | Lookback | Seconds before the ring; only with "Preload stream" enabled on the camera |
-| Devices for notification | Phones with Companion App |
+| Devices to notify | Phones with Companion App |
 | Live button title / target | Empty = camera popup; alternatively the path of a dashboard view |
 | Tablet navigation | Select entity from Kiosk Satellite (optional) |
-| Doorbell view / return view | Options of the select entity, exactly as shown there |
+| Doorbell view / Return view | Options of the select entity, exactly as shown there |
 | Return after | Minutes after the last ring |
 | Reolink Talk player | Empty = no voice buttons in the push notification |
-| Speech output (TTS) | TTS entity |
-| Message for the phone | Text helper for the fixed button in the push notification |
+| Text-to-speech entity | TTS entity |
+| Message from the phone | Text helper for the fixed button in the push notification |
 | Reply possible for | Minutes during which the phone buttons work. After a reply, the notification is removed on all selected phones. |
 
-The blueprint input labels are in German.
+The texts of the push notification buttons ("Antworten", "Sprechen") are in German.
 
 Android shows at most three buttons per notification: Live, one fixed message and Reply.
 
@@ -159,7 +171,7 @@ Android shows at most three buttons per notification: Live, one fixed message an
 
 | Problem | Cause / solution |
 |---|---|
-| No microphone on the tablet | HA must run over HTTPS, or Kiosk Satellite with "Proxy for secure context". Check the app's microphone permission. Wake word detection can block the microphone. |
+| No microphone on the tablet | Home Assistant must run over HTTPS, or Kiosk Satellite with "Proxy for secure context". Check the app's microphone permission. Wake word detection can block the microphone. |
 | No sound in the Kiosk camera view | Kiosk Satellite: enable "Play sound for a single camera" |
 | Voice message choppy | Do not use the go2rtc backchannel at the same time. The card removes the microphone track during announcements. Cross-check with the view closed via `tts.speak`. |
 | Old card version | HACS: install the update and reload. Manual: increase the number after `?v=`. The version is shown at the bottom of the side panel. |
