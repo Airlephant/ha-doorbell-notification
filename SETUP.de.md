@@ -75,12 +75,13 @@ Updates erscheinen danach in HACS. HACS funktioniert nur mit öffentlichen Repos
 
 Im Vollbildmodus verdeckt die Karte den HA-Header. Zum Bearbeiten die Ansicht mit `?edit=1` aufrufen, z. B. `/doorbell-notification/live?edit=1`.
 
-Das Beispiel enthält zwei Ansichten mit derselben Karte:
+Das Beispiel enthält zwei Ansichten mit derselben Karte und die Aufnahmen-Ansicht:
 
 | Ansicht | Für | `back_path` |
 |---|---|---|
 | `live` | Wandtablet (Blueprint-Feld „Klingel-Ansicht“) | Haupt-Dashboard des Tablets |
 | `mobil` | Handy (Blueprint-Feld „Ziel Live-Button“ = `/doorbell-notification/mobil`) | Handy-Ansicht |
+| `aufnahmen` | Videos vom Klingeln (`custom:ha-doorbell-recordings-card`) | `live` |
 
 So führt der Schließen-Button (X) am Handy nicht zum Tablet-Dashboard. Den Pfad einer Ansicht zeigt die Adresszeile, wenn sie geöffnet ist. Wer nur eins von beiden nutzt, löscht die andere Ansicht.
 
@@ -130,3 +131,5 @@ Alle Theme-Variablen: [README.de.md → Farben per Theme](README.de.md#farben-pe
 ## Snapshots auf einem Netzwerkspeicher
 
 Netzwerkspeicher unter **Einstellungen → System → Speicher** mit Verwendung **Medien** einbinden. Er liegt dann unter `/media/<name>`. Im Blueprint `<name>/doorbell` als Ordner eintragen. Falls HA nicht schreiben darf, den Pfad unter `allowlist_external_dirs` freigeben.
+
+Fotos und Videos werden nicht automatisch gelöscht. Alte Dateien z. B. per Cron-Job auf dem Speicher entfernen (`find <ordner> -type f -mtime +30 -delete`).

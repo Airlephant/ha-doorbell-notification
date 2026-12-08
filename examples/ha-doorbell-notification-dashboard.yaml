@@ -5,6 +5,8 @@
 # Zwei Ansichten mit derselben Karte, nur mit anderem Zurueck-Pfad:
 #   live  -> Wandtablet, zurueck zum Haupt-Dashboard
 #   mobil -> Handy (Live-Button der Push-Nachricht), zurueck zur Handy-Ansicht
+# Dazu die Aufnahmen-Ansicht:
+#   aufnahmen -> Videos aus dem Snapshot-Ordner (Blueprint: "Video aufnehmen" > 0)
 # Den Pfad einer Ansicht findest du in der Adresszeile, wenn sie geoeffnet ist,
 # z. B. /hauspanel/0 -> back_path: /hauspanel/0
 title: Klingel
@@ -27,6 +29,7 @@ views:
         tts_entity: tts.home_assistant_cloud
         message_label: Sprachnachricht   # Label der Text-Helfer
         idle_return: 5                   # Minuten ohne Beruehrung -> zurueck (0 = aus)
+        recordings_path: /doorbell-notification/aufnahmen   # Kachel "Aufnahmen" und Bild mit Video
         mic_default: false
         sound_default: true
         height: 100vh
@@ -48,6 +51,23 @@ views:
         tts_entity: tts.home_assistant_cloud
         message_label: Sprachnachricht
         idle_return: 0                   # am Handy kein automatisches Zurueck
+        recordings_path: /doorbell-notification/aufnahmen   # X/Live fuehren von dort zurueck nach mobil
         mic_default: false
         sound_default: true
+        height: 100vh
+
+  # Aufnahmen: Videos vom Klingeln (gleicher Ordner wie die Snapshots)
+  - title: Aufnahmen
+    path: aufnahmen
+    type: panel
+    subview: true
+    cards:
+      - type: custom:ha-doorbell-recordings-card
+        folder: doorbell                 # wie im Blueprint-Feld "Snapshot-Ordner"
+        title: Haustür
+        count: 24
+        back_path: /doorbell-notification/live   # nur wenn direkt aufgerufen; aus live/mobil
+        live_path: /doorbell-notification/live   # geht es automatisch dorthin zurueck
+        # doorbell_entity: binary_sensor.KLINGEL   # Liste nach dem Klingeln neu laden
+        idle_return: 5
         height: 100vh

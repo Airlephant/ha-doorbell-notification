@@ -2,15 +2,15 @@
 
 [English](README.md) | **Deutsch**
 
-Türklingel-Lösung für Home Assistant mit Reolink-Klingel: Push-Nachricht mit Snapshot, Gegensprechen am Wandtablet, Sprachnachrichten an der Tür und automatische Rückkehr zum normalen Dashboard.
+Türklingel-Lösung für Home Assistant mit Reolink-Klingel: Push-Nachricht mit Snapshot, Video vom Klingeln, Gegensprechen am Wandtablet, Sprachnachrichten an der Tür und automatische Rückkehr zum normalen Dashboard.
 
 Das Paket besteht aus diesen Teilen:
 
 | Datei | Zweck |
 |---|---|
-| `blueprints/ha-doorbell-notification.yaml` | Automation-Blueprint: Snapshot, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
+| `blueprints/ha-doorbell-notification.yaml` | Automation-Blueprint: Snapshot, Video, Push-Nachricht, Tablet-Steuerung, Antworten vom Handy |
 | `blueprints/ha-doorbell-notification-open-view.yaml` | Skript-Blueprint: Klingel-Ansicht am Tablet manuell öffnen |
-| `dist/ha-doorbell-notification.js` | Lovelace-Karte `custom:ha-doorbell-notification-card`: Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf |
+| `dist/ha-doorbell-notification.js` | Lovelace-Karten `custom:ha-doorbell-notification-card` (Live-Bild mit Gegensprechen, Sprachnachrichten, Licht, Verlauf) und `custom:ha-doorbell-recordings-card` (letzte Aufnahmen) |
 | `examples/ha-doorbell-notification-dashboard.yaml` | Beispiel-Dashboard mit Panel-Ansicht für die Karte |
 | `examples/ha-doorbell-notification-theme.yaml` | Beispiel-Themes (dunkel und hell) für die Kartenfarben |
 
@@ -18,6 +18,7 @@ Das Paket besteht aus diesen Teilen:
 
 **Blueprint**
 - Snapshot beim Klingeln, gespeichert unter `/media` (nur mit Anmeldung abrufbar, nicht im öffentlichen `www`-Ordner)
+- Optional Video beim Klingeln (`camera.record`) mit Vorlauf, im selben Ordner und unter demselben Namen wie das Foto (`.mp4`)
 - Push-Nachricht an ein oder mehrere Handys (Companion App) mit Snapshot
 - Buttons in der Nachricht: **Live** (Kamera-Popup oder eigene Ansicht), **eine feste Sprachnachricht**, **Antworten** (Freitext wird per TTS an der Tür vorgelesen)
 - Antwort-Buttons sind eine einstellbare Zeit aktiv (1–15 Minuten)
@@ -30,9 +31,15 @@ Das Paket besteht aus diesen Teilen:
 - Sprachnachrichten als Kacheln, gepflegt als Text-Helfer in der UI (per Label gesammelt)
 - Licht an der Haustür schalten, optional Türöffner (Doppeltipp zur Sicherheit)
 - Lautstärkeregler für den Klingel-Lautsprecher
-- Uhrzeit des letzten Klingelns und Verlauf der letzten Snapshots
+- Uhrzeit des letzten Klingelns und Verlauf der letzten Snapshots; Bilder mit Video öffnen die Aufnahmen-Ansicht
 - Vollbild über HA-Header und Seitenleiste, Layout für Quer- und Hochformat
 - Optik im Stil moderner Glas-Dashboards (dunkler Verlauf, halbtransparente Kacheln), Farben per HA-Theme anpassbar
+
+**Aufnahmen-Karte**
+- Letzte Klingel-Videos im selben Stil: Player links, Liste rechts
+- Filter Alle / Heute / Gestern / Älter, Neuere / Ältere, Kachel zurück zum Live-Bild
+- Vorschau aus dem Foto des Blueprints; Videos ohne Foto zeigen das Bild nach einer Sekunde
+- Liest auch ältere Dateinamen im Format `08.12.2026 - 14_32_05.mp4`
 
 ## Installation
 
@@ -65,6 +72,7 @@ Kurzfassung: go2rtc mit Rückkanal einrichten, Karte über HACS installieren, Da
 | `fullscreen` | | `true` | Vollbild über Header und Seitenleiste |
 | `height` | | `100vh` | Höhe ohne Vollbild |
 | `idle_return` | | `0` | Minuten ohne Berührung, danach zurück zu `back_path` (0 = aus). Bei eingeschaltetem Mikrofon wird nicht zurückgesprungen. |
+| `recordings_path` | | – | Pfad der Aufnahmen-Ansicht. Zeigt die Kachel „Aufnahmen“; Tippen auf ein Bild mit Video öffnet dort das Video. Leer = keine Kachel, Bild groß anzeigen. |
 
 Beispiel:
 
@@ -78,6 +86,23 @@ light_entity: light.haustuer
 talk_player: media_player.reolink_talk_haustuer
 message_label: Sprachnachricht
 ```
+
+### Karte `custom:ha-doorbell-recordings-card`
+
+| Option | Pflicht | Standard | Beschreibung |
+|---|---|---|---|
+| `folder` | | `doorbell` | Ordner relativ zu `/media`, wie „Snapshot-Ordner“ im Blueprint |
+| `title` | | `Haustür` | Anzeige im Badge |
+| `count` | | `24` | Anzahl Videos in der Liste |
+| `back_path` | | `/` | Ziel des Schließen-Buttons (X) |
+| `live_path` | | – | Ziel der Kachel „Live“ (leer = ausgeblendet) |
+| `doorbell_entity` | | – | Klingel-Sensor; nach dem Klingeln lädt die Liste neu |
+| `autoplay` | | `true` | Gewähltes Video sofort abspielen (ohne Berührung stumm) |
+| `fullscreen` | | `true` | Vollbild über Header und Seitenleiste |
+| `height` | | `100vh` | Höhe ohne Vollbild |
+| `idle_return` | | `0` | Minuten ohne Berührung, danach zurück zu `back_path` (nicht während der Wiedergabe) |
+
+Mit `?t=2026-12-08_14-32-05` in der Adresse wählt die Karte die Aufnahme zu dieser Zeit. Wird sie aus der Gegensprech-Karte geöffnet, hängt diese `?from=<ansicht>` an. X und „Live“ führen dann zurück zu dieser Ansicht (z. B. `mobil`) statt zu `back_path` / `live_path`. Eine Aufnahmen-Ansicht reicht so für Tablet und Handy.
 
 ### Farben per Theme
 
@@ -112,6 +137,8 @@ Im Vollbild hängt die Karte außerhalb der Ansicht. Sie übernimmt die Werte tr
 | Trigger entity | Klingel-Sensor (Wechsel `off` → `on`) |
 | Doorbell Cam | Kamera-Entität für den Snapshot |
 | Snapshot-Ordner unter /media | z. B. `doorbell` oder `<netzwerkspeicher>/doorbell` |
+| Video aufnehmen | Länge in Sekunden, 0 = kein Video. Gleicher Ordner und Name wie das Foto. |
+| Vorlauf | Sekunden vor dem Klingeln; nur mit „Stream vorladen“ an der Kamera |
 | Geräte für Benachrichtigung | Handys mit Companion App |
 | Titel / Ziel Live-Button | Leer = Kamera-Popup; alternativ Pfad einer Dashboard-Ansicht |
 | Tablet-Navigation | Auswahl-Entität von Kiosk Satellite (optional) |
@@ -135,11 +162,14 @@ Android zeigt höchstens drei Buttons pro Benachrichtigung: Live, eine feste Nac
 | go2rtc zeigt alte Version | Die eingebaute Kopie der WebRTC-Integration belegt Port 1984 (siehe [SETUP.de.md](SETUP.de.md), Schritt 1) |
 | Farben aus dem Theme greifen nicht | Themes neu laden, Theme in der Ansicht oder im Profil auswählen, Kartenversion ab 1.9.0 prüfen. Werte mit Anführungszeichen eintragen. |
 | Keine Push-Nachricht | Ablaufverfolgung der Automation prüfen. Nach Blueprint-Updates die Automation einmal öffnen und speichern. |
+| Kein Video bei schnellem zweitem Klingeln | Die Kamera nimmt noch auf. Der Blueprint überspringt die zweite Aufnahme und macht weiter. |
+| Video spielt nicht ab | Browser spielen meist nur H.264. Kamera-Stream auf H.264 stellen (bei Reolink Sub- oder Main-Stream prüfen). |
+| Keine Videos in der Aufnahmen-Karte | `folder` muss dem Snapshot-Ordner im Blueprint entsprechen, „Video aufnehmen“ > 0 |
 | Sprachnachrichten fehlen in der Karte | Label am Text-Helfer prüfen. Wenn das Frontend keine Labels liefert, braucht die Karte einen Admin-Benutzer. |
 
 ## Sicherheit
 
-- Snapshots liegen unter `/media` und nicht in `/config/www`. Dateien in `www` sind ohne Anmeldung abrufbar.
+- Snapshots und Videos liegen unter `/media` und nicht in `/config/www`. Dateien in `www` sind ohne Anmeldung abrufbar.
 - go2rtc-API und RTSP mit Passwort absichern. Port 1984 nicht ins Internet freigeben.
 - Zugangsdaten der Klingel stehen im Klartext in `go2rtc.yaml`. Nicht ins Repository einchecken.
 

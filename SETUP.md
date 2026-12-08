@@ -75,12 +75,13 @@ Updates then show up in HACS. HACS only works with public repositories.
 
 In full screen mode the card covers the HA header. To edit, open the view with `?edit=1`, e.g. `/doorbell-notification/live?edit=1`.
 
-The example contains two views with the same card:
+The example contains two views with the same card and the recordings view:
 
 | View | For | `back_path` |
 |---|---|---|
 | `live` | Wall tablet (blueprint input "Klingel-Ansicht") | Main dashboard of the tablet |
 | `mobil` | Phone (blueprint input "Ziel Live-Button" = `/doorbell-notification/mobil`) | Phone view |
+| `aufnahmen` | Doorbell videos (`custom:ha-doorbell-recordings-card`) | `live` |
 
 This way the close button (X) on the phone does not lead to the tablet dashboard. The address bar shows the path of a view while it is open. If you only use one of them, delete the other view.
 
@@ -130,3 +131,5 @@ All theme variables: [README.md → Colors via theme](README.md#colors-via-theme
 ## Snapshots on network storage
 
 Add the network storage under **Settings → System → Storage** with usage **Media**. It is then available under `/media/<name>`. Enter `<name>/doorbell` as folder in the blueprint. If HA is not allowed to write, add the path to `allowlist_external_dirs`.
+
+Snapshots and videos are not deleted automatically. Remove old files e.g. with a cron job on the storage (`find <folder> -type f -mtime +30 -delete`).

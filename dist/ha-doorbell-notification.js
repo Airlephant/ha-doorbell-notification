@@ -29,12 +29,16 @@
  *   height: 100vh
  *   fullscreen: true    # deckt HA-Header/Seitenleiste ab (aus im Bearbeitungsmodus ?edit=1)
  *   idle_return: 5      # Minuten ohne Beruehrung -> zurueck zu back_path (0 = aus)
+ *   recordings_path: /doorbell-notification/aufnahmen   # optional: Kachel "Aufnahmen";
+ *                                            # Bild mit Video antippen oeffnet dort das Video
+ *
+ * Zweite Karte in dieser Datei: custom:ha-doorbell-recordings-card (siehe unten)
  *
  * Farben: ueber Theme-Variablen kpc-* im HA-Theme (Liste KPC_THEME_VARS),
  * Beispiel in examples/ha-doorbell-notification-theme.yaml
  */
 
-const KPC_VERSION = "1.12.0";
+const KPC_VERSION = "1.13.2";
 
 // Theme-Variablen, die im HA-Theme gesetzt werden koennen (ohne fuehrende --)
 const KPC_THEME_VARS = [
@@ -66,10 +70,54 @@ function deepAll(root, pred, out = []) {
   return out;
 }
 
+// Zeit aus dem Dateinamen lesen:
+//   2026-12-08_14-32-05.jpg   (Blueprint)
+//   08.12.2026 - 14_32_05.mp4 (aeltere eigene Automation)
 function parseSnapshotTime(name) {
-  const m = /(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/.exec(name || "");
-  if (!m) return null;
-  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  let m = /(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/.exec(name || "");
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  m = /(\d{2})\.(\d{2})\.(\d{4}) - (\d{2})_(\d{2})_(\d{2})/.exec(name || "");
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]);
+  return null;
+}
+
+function fileStem(name) {
+  return String(name || "").replace(/\.[^.]+$/, "");
+}
+
+// Zeit als URL-Parameter (lokal, ohne Zeitzone), z. B. 2026-12-08_14-32-05
+function fmtStamp(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+}
+
+// Ordner unter /media lesen; Ergebnis: Dateien mit Zeit, neueste zuerst
+async function kpcListFolder(hass, folder) {
+  const f = String(folder || "").replace(/^\/+|\/+$/g, "");
+  const res = await hass.callWS({
+    type: "media_source/browse_media",
+    media_content_id: `media-source://media_source/local/${f}`,
+  });
+  return (res.children || [])
+    .filter((c) => !c.can_expand)
+    .map((c) => ({ title: c.title || "", id: c.media_content_id, time: parseSnapshotTime(c.title) }))
+    .filter((c) => c.time)
+    .sort((a, b) => b.time - a.time);
+}
+
+// Signierte URL holen. Videos brauchen eine laengere Gueltigkeit, weil der
+// Browser beim Spulen neu anfragt. Falls "expires" nicht angenommen wird: ohne.
+async function kpcResolve(hass, id, expires) {
+  if (expires) {
+    try {
+      const r = await hass.callWS({ type: "media_source/resolve_media", media_content_id: id, expires });
+      return r.url;
+    } catch (e) {
+      /* weiter ohne expires */
+    }
+  }
+  const r = await hass.callWS({ type: "media_source/resolve_media", media_content_id: id });
+  return r.url;
 }
 
 function fmtTime(d) {
@@ -88,128 +136,9 @@ function fmtRelative(d) {
   return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + `, ${fmtTime(d)}`;
 }
 
-class KlingelPanelCard extends HTMLElement {
-  setConfig(config) {
-    if (!config || !config.stream) {
-      throw new Error("ha-doorbell-notification-card: 'stream' (go2rtc-Streamname) fehlt");
-    }
-    this._config = {
-      title: "Haustür",
-      back_path: "/",
-      snapshot_folder: "doorbell",
-      snapshot_count: 6,
-      light_entity: null,
-      door_entity: null,
-      doorbell_entity: null,
-      messages: [],
-      message_label: null,
-      talk_player: null,
-      tts_entity: "tts.home_assistant_cloud",
-      tts_language: null,
-      volume_entity: null,
-      mic_default: false,
-      sound_default: true,
-      height: "100vh",
-      fullscreen: true,
-      idle_return: 0,
-      ...config,
-    };
-    this._micOn = !!this._config.mic_default;
-    this._soundOn = !!this._config.sound_default;
-    this._snapshots = [];
-    this._doorArmed = false;
-    if (this._built) {
-      this._build();
-      this._createCamera();
-    }
-  }
-
-  set hass(hass) {
-    const first = !this._hass;
-    this._hass = hass;
-    if (!this._built) {
-      this._build();
-      this._createCamera();
-    }
-    if (this._cam) this._cam.hass = hass;
-    if (first || hass.themes !== this._lastThemes) {
-      this._lastThemes = hass.themes;
-      this._syncTheme();
-    }
-
-    const bell = this._config.doorbell_entity;
-    const bellChanged = bell && hass.states[bell] && hass.states[bell].last_changed !== this._lastBellChange;
-    if (bell && hass.states[bell]) this._lastBellChange = hass.states[bell].last_changed;
-
-    if (first) this._loadSnapshots();
-    else if (bellChanged) {
-      setTimeout(() => this._loadSnapshots(), 4000);
-      this._resetIdle();
-    }
-
-    this._refreshLabelMessages(first);
-    this._updateState();
-  }
-
-  getCardSize() {
-    return 12;
-  }
-
-  connectedCallback() {
-    if (this._portal && !this._portal.isConnected) document.body.appendChild(this._portal);
-    this._syncTheme();
-    this._resetIdle();
-    this._clockTimer = setInterval(() => this._updateClock(), 15000);
-    this._snapTimer = setInterval(() => this._loadSnapshots(), 60000);
-    if (this._built) {
-      this._updateClock();
-      this._loadSnapshots();
-      // Bei jedem Oeffnen mit den Standardwerten starten
-      this._micOn = !!this._config.mic_default;
-      this._soundOn = !!this._config.sound_default;
-      // Portal wurde neu eingehaengt: Verbindung frisch aufbauen
-      if (this._portal) this._createCamera();
-      else {
-        this._applyMic();
-        this._applySound();
-      }
-      this._updateState();
-    }
-  }
-
-  disconnectedCallback() {
-    clearTimeout(this._idleTimer);
-    if (this._portal) this._portal.remove();
-    clearInterval(this._micTimer);
-    clearInterval(this._clockTimer);
-    clearInterval(this._snapTimer);
-  }
-
-  /* ---------- Aufbau ---------- */
-
-  _ensureRoot() {
-    if (this._isFullscreen()) {
-      // Eigener Container direkt unter <body>, damit HA-Header und Container
-      // das Vollbild nicht einschraenken
-      if (!this._portal) {
-        this._portal = document.createElement("div");
-        this._portal.className = "ha-doorbell-notification-portal";
-        this._portal.attachShadow({ mode: "open" });
-      }
-      if (this.isConnected && !this._portal.isConnected) document.body.appendChild(this._portal);
-      this._sr = this._portal.shadowRoot;
-    } else {
-      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-      this._sr = this.shadowRoot;
-    }
-  }
-
-  _build() {
-    this._ensureRoot();
-    const c = this._config;
-    this._syncTheme();
-    this._sr.innerHTML = `
-      <style>
+// Gemeinsame Styles beider Karten (Farben ueber kpc-* im HA-Theme)
+function kpcCss(height) {
+  return `
         :host {
           /* Interne Werte: im HA-Theme ueber kpc-* ueberschreibbar (siehe README, Theme) */
           --_text: var(--kpc-text, #f2f4f5);
@@ -234,7 +163,7 @@ class KlingelPanelCard extends HTMLElement {
         * { box-sizing: border-box; }
         .root {
           position: relative;
-          height: ${c.height};
+          height: ${height};
           width: 100%;
           max-width: 100%;
           display: flex;
@@ -433,6 +362,14 @@ class KlingelPanelCard extends HTMLElement {
           font-weight: 600;
           background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
         }
+        .snap .vid {
+          position: absolute;
+          top: 4px;
+          right: 4px;
+          --mdc-icon-size: 20px;
+          color: var(--_text);
+          filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+        }
         .empty { font-size: 13px; color: var(--_muted); }
 
         .spacer { flex: 1; }
@@ -469,6 +406,165 @@ class KlingelPanelCard extends HTMLElement {
         @media (max-width: 600px) {
           .snaps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
+`;
+}
+
+// Gemeinsame Basis: Vollbild-Portal, Theme-Uebernahme, Navigation
+class KpcBase extends HTMLElement {
+  _ensureRoot() {
+    if (this._isFullscreen()) {
+      // Eigener Container direkt unter <body>, damit HA-Header und Container
+      // das Vollbild nicht einschraenken
+      if (!this._portal) {
+        this._portal = document.createElement("div");
+        this._portal.className = "ha-doorbell-notification-portal";
+        this._portal.attachShadow({ mode: "open" });
+      }
+      if (this.isConnected && !this._portal.isConnected) document.body.appendChild(this._portal);
+      this._sr = this._portal.shadowRoot;
+    } else {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      this._sr = this.shadowRoot;
+    }
+  }
+
+  _syncTheme() {
+    // Im Vollbild haengt die Karte direkt unter <body> und erbt das Theme der
+    // Ansicht nicht. Deshalb die kpc-*-Werte vom Karten-Element uebernehmen.
+    // Ein Theme-Wechsel greift erst nach dem Neuzeichnen der Ansicht,
+    // daher einen Frame spaeter nochmal.
+    const copy = () => {
+      if (!this._portal || !this.isConnected) return;
+      const cs = getComputedStyle(this);
+      for (const name of KPC_THEME_VARS) {
+        const v = cs.getPropertyValue(`--${name}`).trim();
+        if (v) this._portal.style.setProperty(`--${name}`, v);
+        else this._portal.style.removeProperty(`--${name}`);
+      }
+    };
+    copy();
+    requestAnimationFrame(copy);
+  }
+
+  _isFullscreen() {
+    if (!this._config.fullscreen) return false;
+    // Im Bearbeitungsmodus (URL enthaelt ?edit=1) nicht ueberdecken
+    return !new URLSearchParams(window.location.search).has("edit");
+  }
+
+  _navigate(path) {
+    history.pushState(null, "", path || "/");
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+}
+
+class KlingelPanelCard extends KpcBase {
+  setConfig(config) {
+    if (!config || !config.stream) {
+      throw new Error("ha-doorbell-notification-card: 'stream' (go2rtc-Streamname) fehlt");
+    }
+    this._config = {
+      title: "Haustür",
+      back_path: "/",
+      snapshot_folder: "doorbell",
+      snapshot_count: 6,
+      light_entity: null,
+      door_entity: null,
+      doorbell_entity: null,
+      messages: [],
+      message_label: null,
+      talk_player: null,
+      tts_entity: "tts.home_assistant_cloud",
+      tts_language: null,
+      volume_entity: null,
+      mic_default: false,
+      sound_default: true,
+      height: "100vh",
+      fullscreen: true,
+      idle_return: 0,
+      recordings_path: null,
+      ...config,
+    };
+    this._micOn = !!this._config.mic_default;
+    this._soundOn = !!this._config.sound_default;
+    this._snapshots = [];
+    this._doorArmed = false;
+    if (this._built) {
+      this._build();
+      this._createCamera();
+    }
+  }
+
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (!this._built) {
+      this._build();
+      this._createCamera();
+    }
+    if (this._cam) this._cam.hass = hass;
+    if (first || hass.themes !== this._lastThemes) {
+      this._lastThemes = hass.themes;
+      this._syncTheme();
+    }
+
+    const bell = this._config.doorbell_entity;
+    const bellChanged = bell && hass.states[bell] && hass.states[bell].last_changed !== this._lastBellChange;
+    if (bell && hass.states[bell]) this._lastBellChange = hass.states[bell].last_changed;
+
+    if (first) this._loadSnapshots();
+    else if (bellChanged) {
+      setTimeout(() => this._loadSnapshots(), 4000);
+      this._resetIdle();
+    }
+
+    this._refreshLabelMessages(first);
+    this._updateState();
+  }
+
+  getCardSize() {
+    return 12;
+  }
+
+  connectedCallback() {
+    if (this._portal && !this._portal.isConnected) document.body.appendChild(this._portal);
+    this._syncTheme();
+    this._resetIdle();
+    this._clockTimer = setInterval(() => this._updateClock(), 15000);
+    this._snapTimer = setInterval(() => this._loadSnapshots(), 60000);
+    if (this._built) {
+      this._updateClock();
+      this._loadSnapshots();
+      // Bei jedem Oeffnen mit den Standardwerten starten
+      this._micOn = !!this._config.mic_default;
+      this._soundOn = !!this._config.sound_default;
+      // Portal wurde neu eingehaengt: Verbindung frisch aufbauen
+      if (this._portal) this._createCamera();
+      else {
+        this._applyMic();
+        this._applySound();
+      }
+      this._updateState();
+    }
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this._idleTimer);
+    if (this._portal) this._portal.remove();
+    clearInterval(this._micTimer);
+    clearInterval(this._clockTimer);
+    clearInterval(this._snapTimer);
+  }
+
+  /* ---------- Aufbau ---------- */
+
+  _build() {
+    this._ensureRoot();
+    const c = this._config;
+    this._syncTheme();
+    this._sr.innerHTML = `
+      <style>
+${kpcCss(c.height)}
       </style>
 
       <div class="root${this._isFullscreen() ? " fs" : ""}">
@@ -504,6 +600,10 @@ class KlingelPanelCard extends HTMLElement {
               <button class="tile" id="light">
                 <span class="ic"><ha-icon id="lightIcon" icon="mdi:lightbulb-outline"></ha-icon></span>
                 <span class="tx"><div class="n">Licht</div><div class="s" id="lightS"></div></span>
+              </button>
+              <button class="tile" id="rec">
+                <span class="ic"><ha-icon icon="mdi:filmstrip-box-multiple"></ha-icon></span>
+                <span class="tx"><div class="n">Aufnahmen</div><div class="s" id="recS">Öffnen</div></span>
               </button>
               <div class="tile wide vol" id="vol">
                 <span class="ic"><ha-icon icon="mdi:bullhorn-outline"></ha-icon></span>
@@ -561,6 +661,8 @@ class KlingelPanelCard extends HTMLElement {
       volP: $("volP"),
       door: $("door"),
       doorS: $("doorS"),
+      rec: $("rec"),
+      recS: $("recS"),
       snaps: $("snaps"),
       msgBox: $("msgBox"),
       msgs: $("msgs"),
@@ -572,6 +674,7 @@ class KlingelPanelCard extends HTMLElement {
     this._el.sound.addEventListener("click", () => this._toggleSound());
     this._el.light.addEventListener("click", () => this._toggleLight());
     this._el.door.addEventListener("click", () => this._openDoor());
+    this._el.rec.addEventListener("click", () => this._openRecordings());
     this._el.volR.addEventListener("input", () => {
       this._volDragging = true;
       this._el.volP.textContent = `${this._el.volR.value} %`;
@@ -597,30 +700,6 @@ class KlingelPanelCard extends HTMLElement {
     this._updateClock();
     this._renderSnapshots();
     this._updateState();
-  }
-
-  _syncTheme() {
-    // Im Vollbild haengt die Karte direkt unter <body> und erbt das Theme der
-    // Ansicht nicht. Deshalb die kpc-*-Werte vom Karten-Element uebernehmen.
-    // Ein Theme-Wechsel greift erst nach dem Neuzeichnen der Ansicht,
-    // daher einen Frame spaeter nochmal.
-    const copy = () => {
-      if (!this._portal || !this.isConnected) return;
-      const cs = getComputedStyle(this);
-      for (const name of KPC_THEME_VARS) {
-        const v = cs.getPropertyValue(`--${name}`).trim();
-        if (v) this._portal.style.setProperty(`--${name}`, v);
-        else this._portal.style.removeProperty(`--${name}`);
-      }
-    };
-    copy();
-    requestAnimationFrame(copy);
-  }
-
-  _isFullscreen() {
-    if (!this._config.fullscreen) return false;
-    // Im Bearbeitungsmodus (URL enthaelt ?edit=1) nicht ueberdecken
-    return !new URLSearchParams(window.location.search).has("edit");
   }
 
   /* ---------- Kamera ---------- */
@@ -829,9 +908,18 @@ class KlingelPanelCard extends HTMLElement {
 
   _goBack() {
     clearTimeout(this._idleTimer);
-    const path = this._config.back_path || "/";
-    history.pushState(null, "", path);
-    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    this._navigate(this._config.back_path || "/");
+  }
+
+  // Aufnahmen-Ansicht oeffnen; "from" merkt sich diese Ansicht (live oder mobil),
+  // damit X und "Live" dort wieder hierher zurueckfuehren
+  _openRecordings(time) {
+    const p = this._config.recordings_path;
+    if (!p) return;
+    const q = new URLSearchParams();
+    q.set("from", window.location.pathname);
+    if (time) q.set("t", fmtStamp(time));
+    this._navigate(`${p}${p.includes("?") ? "&" : "?"}${q.toString()}`);
   }
 
   /* ---------- Sprachnachrichten ---------- */
@@ -977,25 +1065,19 @@ class KlingelPanelCard extends HTMLElement {
   async _loadSnapshots() {
     if (!this._hass || this._loadingSnaps) return;
     this._loadingSnaps = true;
-    const folder = String(this._config.snapshot_folder || "").replace(/^\/+|\/+$/g, "");
     try {
-      const res = await this._hass.callWS({
-        type: "media_source/browse_media",
-        media_content_id: `media-source://media_source/local/${folder}`,
-      });
-      const files = (res.children || [])
-        .filter((c) => !c.can_expand && /\.(jpe?g|png)$/i.test(c.title || ""))
-        .sort((a, b) => (b.title || "").localeCompare(a.title || ""));
+      const all = await kpcListFolder(this._hass, this._config.snapshot_folder);
+      const files = all.filter((f) => /\.(jpe?g|png)$/i.test(f.title));
+      const videos = new Set(all.filter((f) => /\.mp4$/i.test(f.title)).map((f) => fileStem(f.title)));
       this._snapTotal = files.length;
       const top = files.slice(0, this._config.snapshot_count);
       this._snapshots = await Promise.all(
-        top.map(async (f) => {
-          const r = await this._hass.callWS({
-            type: "media_source/resolve_media",
-            media_content_id: f.media_content_id,
-          });
-          return { title: f.title, url: r.url, time: parseSnapshotTime(f.title) };
-        })
+        top.map(async (f) => ({
+          title: f.title,
+          url: await kpcResolve(this._hass, f.id),
+          time: f.time,
+          video: videos.has(fileStem(f.title)),
+        }))
       );
       this._snapError = null;
     } catch (err) {
@@ -1005,6 +1087,7 @@ class KlingelPanelCard extends HTMLElement {
     }
     this._loadingSnaps = false;
     this._renderSnapshots();
+    this._updateState();
   }
 
   _renderSnapshots() {
@@ -1027,7 +1110,18 @@ class KlingelPanelCard extends HTMLElement {
         const cap = document.createElement("span");
         cap.textContent = s.time ? fmtTime(s.time) : "";
         d.append(img, cap);
-        d.addEventListener("click", () => this._showSnapshot(s));
+        if (s.video) {
+          const v = document.createElement("ha-icon");
+          v.className = "vid";
+          v.setAttribute("icon", "mdi:play-circle");
+          d.append(v);
+        }
+        d.addEventListener("click", () => {
+          // Mit Video und Aufnahmen-Ansicht: dort abspielen, sonst Bild gross zeigen
+          if (s.video && s.time && this._config.recordings_path) {
+            this._openRecordings(s.time);
+          } else this._showSnapshot(s);
+        });
         box.append(d);
       }
     }
@@ -1112,6 +1206,11 @@ class KlingelPanelCard extends HTMLElement {
       }
     }
 
+    // Aufnahmen
+    this._el.rec.classList.toggle("hidden", !c.recordings_path);
+    const lastVid = (this._snapshots || []).find((s) => s.video && s.time);
+    this._el.recS.textContent = lastVid ? fmtRelative(lastVid.time) : "Öffnen";
+
     // Tuer
     this._el.door.classList.toggle("hidden", !c.door_entity);
     this._el.door.classList.toggle("armed", this._doorArmed);
@@ -1127,6 +1226,466 @@ class KlingelPanelCard extends HTMLElement {
   }
 }
 
+/*
+ * ha-doorbell-recordings-card – letzte Klingel-Aufnahmen im selben Stil
+ *
+ *   type: custom:ha-doorbell-recordings-card
+ *   folder: castledcs/Intercom      # Ordner unter /media mit .mp4 (und .jpg vom Blueprint)
+ *   title: Haustür
+ *   count: 24                       # Anzahl Aufnahmen in der Liste
+ *   back_path: /lovelace/0          # Schliessen-Button (X)
+ *   live_path: /doorbell-notification/live   # Kachel "Live" (leer = ausgeblendet)
+ *   # Von der Gegensprech-Karte geoeffnet (?from=...): X und "Live" fuehren
+ *   # zurueck zur Ansicht, von der man kam (z. B. mobil statt live)
+ *   doorbell_entity:                # optional: nach dem Klingeln Liste neu laden
+ *   autoplay: true
+ *   fullscreen: true
+ *   height: 100vh
+ *   idle_return: 0                  # Minuten ohne Beruehrung -> back_path (0 = aus)
+ *
+ * Aufruf mit ?t=2026-12-08_14-32-05 waehlt die Aufnahme zu dieser Zeit.
+ */
+const KPC_FILTERS = [
+  ["all", "Alle"],
+  ["today", "Heute"],
+  ["yesterday", "Gestern"],
+  ["older", "Älter"],
+];
+
+function kpcDayKey(d) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const day = new Date(d);
+  day.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - day) / 86400000);
+  return diff <= 0 ? "today" : diff === 1 ? "yesterday" : "older";
+}
+
+class DoorbellRecordingsCard extends KpcBase {
+  setConfig(config) {
+    this._config = {
+      folder: "doorbell",
+      title: "Haustür",
+      count: 24,
+      back_path: "/",
+      live_path: null,
+      doorbell_entity: null,
+      autoplay: true,
+      fullscreen: true,
+      height: "100vh",
+      idle_return: 0,
+      ...(config || {}),
+    };
+    this._items = [];
+    this._filter = "all";
+    this._currentStem = null;
+    if (this._built) this._build();
+  }
+
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (!this._built) this._build();
+    if (first || hass.themes !== this._lastThemes) {
+      this._lastThemes = hass.themes;
+      this._syncTheme();
+    }
+    const bell = this._config.doorbell_entity;
+    const st = bell && hass.states[bell];
+    if (st && st.last_changed !== this._lastBellChange) {
+      const changed = this._lastBellChange !== undefined;
+      this._lastBellChange = st.last_changed;
+      if (changed && st.state === "on") {
+        // Foto ist nach wenigen Sekunden da, das Video erst nach seiner Laenge
+        setTimeout(() => this._load(), 10000);
+        setTimeout(() => this._load(), 60000);
+      }
+    }
+    if (first) this._load(true);
+  }
+
+  getCardSize() {
+    return 12;
+  }
+
+  connectedCallback() {
+    if (this._portal && !this._portal.isConnected) document.body.appendChild(this._portal);
+    this._syncTheme();
+    this._resetIdle();
+    this._clockTimer = setInterval(() => this._updateClock(), 15000);
+    this._listTimer = setInterval(() => this._load(), 60000);
+    if (this._built) {
+      this._updateClock();
+      this._load(true);
+    }
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this._idleTimer);
+    clearInterval(this._clockTimer);
+    clearInterval(this._listTimer);
+    if (this._el && this._el.player) this._el.player.pause();
+    if (this._portal) this._portal.remove();
+  }
+
+  /* ---------- Aufbau ---------- */
+
+  _build() {
+    this._ensureRoot();
+    const c = this._config;
+    this._syncTheme();
+    this._sr.innerHTML = `
+      <style>
+${kpcCss(c.height)}
+        .player {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          background: var(--_video-bg);
+          display: block;
+        }
+        .novideo {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          color: var(--_muted);
+          font-size: 15px;
+          --mdc-icon-size: 48px;
+        }
+        .badge .dot { background: var(--_blue); }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .chip {
+          padding: 7px 14px;
+          border-radius: 999px;
+          border: 1px solid var(--_border);
+          background: var(--_glass);
+          color: var(--_text);
+          font: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .chip.on { background: var(--_blue); color: var(--_on-accent); border-color: transparent; }
+        .snap.sel { outline: 2px solid var(--_yellow); outline-offset: -2px; }
+        .snap video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+        .snap .noimg {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--_muted);
+          --mdc-icon-size: 28px;
+        }
+        .tile:disabled { opacity: 0.4; cursor: default; }
+      </style>
+
+      <div class="root${this._isFullscreen() ? " fs" : ""}">
+        <button class="close" id="back" title="Schließen" aria-label="Schließen"><ha-icon icon="mdi:close"></ha-icon></button>
+        <div class="video">
+          <video class="player" id="player" controls playsinline preload="metadata"></video>
+          <div class="novideo hidden" id="novideo"><ha-icon icon="mdi:video-off-outline"></ha-icon><span id="novideoT">Keine Aufnahmen</span></div>
+          <div class="badge" id="badge"><span class="dot"></span><span id="badgeText">${c.title} · Aufnahmen</span></div>
+        </div>
+
+        <div class="side">
+          <div class="head">
+            <div>
+              <div class="date" id="date"></div>
+              <div class="clock" id="clock"></div>
+            </div>
+            <div>
+              <div class="label">Letzte Aufnahme</div>
+              <div class="last"><span class="t" id="lastT">–</span><span class="r" id="lastR"></span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="label">Wiedergabe</div>
+            <div class="tiles">
+              <button class="tile" id="newer">
+                <span class="ic"><ha-icon icon="mdi:skip-previous"></ha-icon></span>
+                <span class="tx"><div class="n">Neuere</div><div class="s" id="newerS">–</div></span>
+              </button>
+              <button class="tile" id="older">
+                <span class="ic"><ha-icon icon="mdi:skip-next"></ha-icon></span>
+                <span class="tx"><div class="n">Ältere</div><div class="s" id="olderS">–</div></span>
+              </button>
+              <button class="tile wide" id="live">
+                <span class="ic"><ha-icon icon="mdi:doorbell-video"></ha-icon></span>
+                <span class="tx"><div class="n">Live</div><div class="s">Gegensprechen öffnen</div></span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="label">Aufnahmen <span class="count" id="count">0</span></div>
+            <div class="chips" id="chips"></div>
+            <div class="snaps" id="list"></div>
+          </div>
+
+          <div class="spacer"></div>
+          <div class="ver">ha-doorbell-notification ${KPC_VERSION}</div>
+        </div>
+      </div>
+    `;
+
+    const $ = (id) => this._sr.getElementById(id);
+    this._el = {
+      player: $("player"),
+      novideo: $("novideo"),
+      novideoT: $("novideoT"),
+      badge: $("badge"),
+      badgeText: $("badgeText"),
+      date: $("date"),
+      clock: $("clock"),
+      lastT: $("lastT"),
+      lastR: $("lastR"),
+      newer: $("newer"),
+      newerS: $("newerS"),
+      older: $("older"),
+      olderS: $("olderS"),
+      live: $("live"),
+      count: $("count"),
+      chips: $("chips"),
+      list: $("list"),
+      back: $("back"),
+    };
+
+    this._el.back.addEventListener("click", () => this._goBack());
+    this._el.live.addEventListener("click", () => this._navigate(this._fromPath() || this._config.live_path));
+    this._el.newer.addEventListener("click", () => this._step(-1));
+    this._el.older.addEventListener("click", () => this._step(1));
+    this._sr.querySelector(".root").addEventListener("pointerdown", () => this._resetIdle(), { passive: true });
+
+    for (const [key, name] of KPC_FILTERS) {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.dataset.f = key;
+      b.textContent = name;
+      b.addEventListener("click", () => {
+        this._filter = key;
+        this._render();
+      });
+      this._el.chips.append(b);
+    }
+
+    this._built = true;
+    this._updateClock();
+    this._render();
+  }
+
+  /* ---------- Daten ---------- */
+
+  async _load(fromUrl = false) {
+    if (!this._hass || this._loading) return;
+    this._loading = true;
+    try {
+      const all = await kpcListFolder(this._hass, this._config.folder);
+      const videos = all.filter((f) => /\.mp4$/i.test(f.title)).slice(0, Number(this._config.count) || 24);
+      const images = all.filter((f) => /\.(jpe?g|png)$/i.test(f.title));
+      const old = new Map(this._items.map((i) => [i.stem, i]));
+      this._items = await Promise.all(
+        videos.map(async (v) => {
+          const stem = fileStem(v.title);
+          const prev = old.get(stem);
+          if (prev) return prev;
+          // Foto mit gleichem Namen, sonst das zeitlich naechste (max. 15 s)
+          let img = images.find((i) => fileStem(i.title) === stem);
+          if (!img) {
+            img = images.find((i) => Math.abs(i.time - v.time) <= 15000);
+          }
+          let imgUrl = null;
+          let thumbUrl = null;
+          try {
+            if (img) imgUrl = await kpcResolve(this._hass, img.id);
+            else thumbUrl = await kpcResolve(this._hass, v.id, 3600);
+          } catch (e) {
+            /* ohne Vorschau */
+          }
+          return { stem, time: v.time, id: v.id, imgUrl, thumbUrl };
+        })
+      );
+      this._error = null;
+    } catch (err) {
+      this._error = (err && err.message) || "Ordner nicht gefunden";
+      this._items = [];
+    }
+    this._loading = false;
+
+    let pick = null;
+    if (fromUrl) {
+      const t = parseSnapshotTime(new URLSearchParams(window.location.search).get("t") || "");
+      if (t) {
+        let best = null;
+        for (const i of this._items) {
+          const d = Math.abs(i.time - t);
+          if (d <= 120000 && (!best || d < best.d)) best = { i, d };
+        }
+        if (best) {
+          pick = best.i;
+          this._filter = "all";
+        }
+      }
+    }
+    if (!pick && !this._items.find((i) => i.stem === this._currentStem)) pick = this._items[0] || null;
+    this._render();
+    if (pick) this._select(pick, !!this._config.autoplay);
+    else if (!this._items.length) this._showEmpty();
+  }
+
+  _visible() {
+    if (this._filter === "all") return this._items;
+    return this._items.filter((i) => kpcDayKey(i.time) === this._filter);
+  }
+
+  /* ---------- Wiedergabe ---------- */
+
+  async _select(item, play = true) {
+    if (!item || !this._el) return;
+    this._currentStem = item.stem;
+    this._render();
+    const p = this._el.player;
+    this._el.novideo.classList.add("hidden");
+    p.classList.remove("hidden");
+    try {
+      const url = await kpcResolve(this._hass, item.id, 3600);
+      if (this._currentStem !== item.stem) return;
+      p.poster = item.imgUrl || "";
+      p.src = url;
+      if (play) {
+        p.muted = false;
+        p.play().catch(() => {
+          // Ton ohne Beruehrung gesperrt: stumm abspielen, Ton ueber die Leiste
+          p.muted = true;
+          p.play().catch(() => {});
+        });
+      }
+    } catch (err) {
+      this._showEmpty("Video nicht abrufbar");
+    }
+    this._updateBadge();
+  }
+
+  _step(dir) {
+    const list = this._visible();
+    const idx = list.findIndex((i) => i.stem === this._currentStem);
+    const next = list[idx < 0 ? 0 : idx + dir];
+    if (next) this._select(next, true);
+  }
+
+  _showEmpty(text) {
+    const p = this._el.player;
+    p.pause();
+    p.removeAttribute("src");
+    p.load();
+    p.classList.add("hidden");
+    this._el.novideo.classList.remove("hidden");
+    this._el.novideoT.textContent = text || (this._error ? `Ordner nicht lesbar: ${this._error}` : "Keine Aufnahmen");
+    this._updateBadge();
+  }
+
+  /* ---------- Anzeige ---------- */
+
+  _render() {
+    if (!this._el) return;
+    this._el.live.classList.toggle("hidden", !this._config.live_path && !this._fromPath());
+    for (const b of this._el.chips.children) b.classList.toggle("on", b.dataset.f === this._filter);
+    const list = this._visible();
+    this._el.count.textContent = list.length;
+    const box = this._el.list;
+    box.replaceChildren();
+    if (this._error) {
+      box.innerHTML = `<div class="empty" style="grid-column:1/-1"></div>`;
+      box.firstChild.textContent = `Ordner nicht lesbar: ${this._error}`;
+    } else if (!list.length) {
+      box.innerHTML = `<div class="empty" style="grid-column:1/-1">Keine Aufnahmen</div>`;
+    }
+    for (const i of list) {
+      const d = document.createElement("div");
+      d.className = "snap" + (i.stem === this._currentStem ? " sel" : "");
+      if (i.imgUrl) {
+        const img = document.createElement("img");
+        img.src = i.imgUrl;
+        img.loading = "lazy";
+        d.append(img);
+      } else if (i.thumbUrl) {
+        const v = document.createElement("video");
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = "metadata";
+        v.src = `${i.thumbUrl}#t=1`;
+        d.append(v);
+      } else {
+        d.innerHTML = `<div class="noimg"><ha-icon icon="mdi:video-outline"></ha-icon></div>`;
+      }
+      const cap = document.createElement("span");
+      cap.textContent = this._filter === "older" ? i.time.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + fmtTime(i.time) : fmtTime(i.time);
+      d.append(cap);
+      d.addEventListener("click", () => this._select(i, true));
+      box.append(d);
+    }
+
+    // Neuere / Aeltere
+    const idx = list.findIndex((i) => i.stem === this._currentStem);
+    const newer = idx > 0 ? list[idx - 1] : null;
+    const older = idx >= 0 ? list[idx + 1] : list[0];
+    this._el.newer.disabled = !newer;
+    this._el.older.disabled = !older;
+    this._el.newerS.textContent = newer ? fmtRelative(newer.time) : "–";
+    this._el.olderS.textContent = older ? fmtRelative(older.time) : "–";
+
+    const newest = this._items[0];
+    this._el.lastT.textContent = newest ? fmtTime(newest.time) : "–";
+    this._el.lastR.textContent = newest ? fmtRelative(newest.time) : "";
+    this._updateBadge();
+  }
+
+  _updateBadge() {
+    if (!this._el) return;
+    const cur = this._items.find((i) => i.stem === this._currentStem);
+    this._el.badgeText.textContent = cur
+      ? `${this._config.title} · ${fmtRelative(cur.time)}`
+      : `${this._config.title} · Aufnahmen`;
+  }
+
+  _updateClock() {
+    if (!this._el) return;
+    const now = new Date();
+    this._el.date.textContent = now.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long" });
+    this._el.clock.textContent = fmtTime(now);
+    if (this._items[0]) this._el.lastR.textContent = fmtRelative(this._items[0].time);
+    this._updateBadge();
+  }
+
+  _resetIdle() {
+    clearTimeout(this._idleTimer);
+    const min = Number(this._config && this._config.idle_return) || 0;
+    if (min <= 0 || !this.isConnected) return;
+    this._idleTimer = setTimeout(() => {
+      // Nicht waehrend der Wiedergabe zurueckspringen
+      if (this._el && !this._el.player.paused) return this._resetIdle();
+      if (this.isConnected) this._goBack();
+    }, min * 60000);
+  }
+
+  // Herkunft aus ?from= (gesetzt von der Gegensprech-Karte), nur interne Pfade
+  _fromPath() {
+    const f = new URLSearchParams(window.location.search).get("from") || "";
+    return /^\/[^/]/.test(f) ? f : null;
+  }
+
+  _goBack() {
+    clearTimeout(this._idleTimer);
+    this._navigate(this._fromPath() || this._config.back_path || "/");
+  }
+}
+
 if (!customElements.get("ha-doorbell-notification-card")) {
   customElements.define("ha-doorbell-notification-card", KlingelPanelCard);
   window.customCards = window.customCards || [];
@@ -1136,4 +1695,13 @@ if (!customElements.get("ha-doorbell-notification-card")) {
     description: "Gegensprech-Ansicht fuer die Haustuer im HausPanel-Stil",
   });
   console.info(`%c HA-DOORBELL-NOTIFICATION %c ${KPC_VERSION} `, "background:#2d4b4f;color:#fff", "background:#f6c844;color:#1d2433");
+}
+if (!customElements.get("ha-doorbell-recordings-card")) {
+  customElements.define("ha-doorbell-recordings-card", DoorbellRecordingsCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: "ha-doorbell-recordings-card",
+    name: "Doorbell Recordings",
+    description: "Letzte Klingel-Aufnahmen im Stil der Gegensprech-Ansicht",
+  });
 }

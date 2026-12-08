@@ -2,15 +2,15 @@
 
 **English** | [Deutsch](README.de.md)
 
-Doorbell solution for Home Assistant with a Reolink doorbell: push notification with snapshot, two-way talk on a wall tablet, voice messages at the door and automatic return to the normal dashboard.
+Doorbell solution for Home Assistant with a Reolink doorbell: push notification with snapshot, video of the ring, two-way talk on a wall tablet, voice messages at the door and automatic return to the normal dashboard.
 
 The package consists of these parts:
 
 | File | Purpose |
 |---|---|
-| `blueprints/ha-doorbell-notification.yaml` | Automation blueprint: snapshot, push notification, tablet control, replies from the phone |
+| `blueprints/ha-doorbell-notification.yaml` | Automation blueprint: snapshot, video, push notification, tablet control, replies from the phone |
 | `blueprints/ha-doorbell-notification-open-view.yaml` | Script blueprint: open the doorbell view on the tablet manually |
-| `dist/ha-doorbell-notification.js` | Lovelace card `custom:ha-doorbell-notification-card`: live view with two-way talk, voice messages, light, history |
+| `dist/ha-doorbell-notification.js` | Lovelace cards `custom:ha-doorbell-notification-card` (live view with two-way talk, voice messages, light, history) and `custom:ha-doorbell-recordings-card` (latest recordings) |
 | `examples/ha-doorbell-notification-dashboard.yaml` | Example dashboard with a panel view for the card |
 | `examples/ha-doorbell-notification-theme.yaml` | Example themes (dark and light) for the card colors |
 
@@ -20,6 +20,7 @@ The card UI is in German.
 
 **Blueprint**
 - Snapshot when the bell rings, stored under `/media` (requires login, not in the public `www` folder)
+- Optional video when the bell rings (`camera.record`) with lookback, in the same folder and with the same name as the snapshot (`.mp4`)
 - Push notification with snapshot to one or more phones (Companion App)
 - Buttons in the notification: **Live** (camera popup or a custom view), **one fixed voice message**, **Reply** (free text is spoken at the door via TTS)
 - Reply buttons stay active for a configurable time (1–15 minutes)
@@ -32,9 +33,15 @@ The card UI is in German.
 - Voice messages as tiles, maintained as text helpers in the UI (collected by label)
 - Toggle the front door light, optional door opener (double tap for safety)
 - Volume slider for the doorbell speaker
-- Time of the last ring and history of the latest snapshots
+- Time of the last ring and history of the latest snapshots; images with a video open the recordings view
 - Full screen over the HA header and sidebar, layout for landscape and portrait
 - Modern glass dashboard look (dark gradient, translucent tiles), colors adjustable via HA theme
+
+**Recordings card**
+- Latest doorbell videos in the same style: player on the left, list on the right
+- Filters Alle / Heute / Gestern / Älter (all / today / yesterday / older), newer / older, tile back to the live view
+- Preview from the blueprint snapshot; videos without a snapshot show the frame after one second
+- Also reads older file names in the format `08.12.2026 - 14_32_05.mp4`
 
 ## Installation
 
@@ -67,6 +74,7 @@ Short version: set up go2rtc with backchannel, install the card via HACS, create
 | `fullscreen` | | `true` | Full screen over header and sidebar |
 | `height` | | `100vh` | Height without full screen |
 | `idle_return` | | `0` | Minutes without touch, then back to `back_path` (0 = off). No return while the microphone is on. |
+| `recordings_path` | | – | Path of the recordings view. Shows the "Aufnahmen" tile; tapping an image with a video plays it there. Empty = no tile, show the image full size. |
 
 Example:
 
@@ -80,6 +88,23 @@ light_entity: light.haustuer
 talk_player: media_player.reolink_talk_haustuer
 message_label: Sprachnachricht
 ```
+
+### Card `custom:ha-doorbell-recordings-card`
+
+| Option | Required | Default | Description |
+|---|---|---|---|
+| `folder` | | `doorbell` | Folder relative to `/media`, same as "Snapshot folder" in the blueprint |
+| `title` | | `Haustür` | Shown in the badge |
+| `count` | | `24` | Number of videos in the list |
+| `back_path` | | `/` | Target of the close button (X) |
+| `live_path` | | – | Target of the "Live" tile (empty = hidden) |
+| `doorbell_entity` | | – | Doorbell sensor; the list reloads after a ring |
+| `autoplay` | | `true` | Play the selected video right away (muted without touch) |
+| `fullscreen` | | `true` | Full screen over header and sidebar |
+| `height` | | `100vh` | Height without full screen |
+| `idle_return` | | `0` | Minutes without touch, then back to `back_path` (not during playback) |
+
+With `?t=2026-12-08_14-32-05` in the address the card selects the recording at that time. When opened from the live card, it adds `?from=<view>`. X and "Live" then return to that view (e.g. `mobil`) instead of `back_path` / `live_path`. One recordings view is enough for tablet and phone.
 
 ### Colors via theme
 
@@ -114,6 +139,8 @@ In full screen mode the card is placed outside the view. It still takes the valu
 | Trigger entity | Doorbell sensor (change `off` → `on`) |
 | Doorbell Cam | Camera entity for the snapshot |
 | Snapshot folder under /media | e.g. `doorbell` or `<network-storage>/doorbell` |
+| Record video | Length in seconds, 0 = no video. Same folder and name as the snapshot. |
+| Lookback | Seconds before the ring; only with "Preload stream" enabled on the camera |
 | Devices for notification | Phones with Companion App |
 | Live button title / target | Empty = camera popup; alternatively the path of a dashboard view |
 | Tablet navigation | Select entity from Kiosk Satellite (optional) |
@@ -139,11 +166,14 @@ Android shows at most three buttons per notification: Live, one fixed message an
 | go2rtc shows an old version | The built-in copy of the WebRTC integration occupies port 1984 (see [SETUP.md](SETUP.md), step 1) |
 | Theme colors not applied | Reload themes, select the theme in the view or profile, check card version 1.9.0 or newer. Put values in quotes. |
 | No push notification | Check the automation trace. After blueprint updates, open and save the automation once. |
+| No video on a quick second ring | The camera is still recording. The blueprint skips the second recording and continues. |
+| Video does not play | Browsers usually only play H.264. Set the camera stream to H.264 (for Reolink check sub and main stream). |
+| No videos in the recordings card | `folder` must match the snapshot folder in the blueprint, "Record video" > 0 |
 | Voice messages missing in the card | Check the label on the text helper. If the frontend does not provide labels, the card needs an admin user. |
 
 ## Security
 
-- Snapshots are stored under `/media`, not in `/config/www`. Files in `www` are accessible without login.
+- Snapshots and videos are stored under `/media`, not in `/config/www`. Files in `www` are accessible without login.
 - Protect the go2rtc API and RTSP with a password. Do not expose port 1984 to the internet.
 - Doorbell credentials are stored in plain text in `go2rtc.yaml`. Do not commit it to the repository.
 
